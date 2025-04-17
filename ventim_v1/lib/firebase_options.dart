@@ -83,4 +83,5 @@ class DefaultFirebaseOptions {
     authDomain: 'ventim-62264.firebaseapp.com',
     storageBucket: 'ventim-62264.firebasestorage.app',
   );
+
 }

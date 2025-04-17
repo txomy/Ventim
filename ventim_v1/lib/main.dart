@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'lib/firebase_options.dart';
-import 'lib/features/auth/screens/login_screen.dart';
+import 'firebase_options.dart';
+import 'core/auth/auth_gate.dart'; // 👈 wichtig: diesen Pfad anpassen, wenn du AuthGate dort speicherst
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,8 +18,12 @@ class VentimApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Ventim',
-      theme: ThemeData.dark(useMaterial3: true),
-      home: const LoginScreen(),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.deepPurple,
+        scaffoldBackgroundColor: Colors.white,
+      ),
+      home: AuthGate(), // 👈 zeigt Login oder Home an
     );
   }
 }
