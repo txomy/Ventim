@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "925331577355",
+    "project_id": "ventim-62264",
+    "storage_bucket": "ventim-62264.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925331577355:android:947b03b8308f6cc9f3050e",
+        "android_client_info": {
+          "package_name": "com.example.ventim_v1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNrMTKgtUuq4AETOy3ygbEZLY7dwzrM_8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925331577355:android:8806e247fa4f6608f3050e",
+        "android_client_info": {
+          "package_name": "com.ventim.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNrMTKgtUuq4AETOy3ygbEZLY7dwzrM_8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
