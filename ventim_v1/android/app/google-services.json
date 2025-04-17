@@ -1,45 +1,43 @@
 {
   "project_info": {
-    "project_number": "925331577355",
-    "project_id": "ventim-62264",
-    "storage_bucket": "ventim-62264.firebasestorage.app"
+    "project_number": "547599211902",
+    "project_id": "ventim-project",
+    "storage_bucket": "ventim-project.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:925331577355:android:947b03b8308f6cc9f3050e",
-        "android_client_info": {
-          "package_name": "com.example.ventim_v1"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBNrMTKgtUuq4AETOy3ygbEZLY7dwzrM_8"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:925331577355:android:8806e247fa4f6608f3050e",
+        "mobilesdk_app_id": "1:547599211902:android:df8a50c35e464bfebbe72f",
         "android_client_info": {
           "package_name": "com.ventim.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "547599211902-vg2ltgukub9atleomh6rk8s1p7jipq10.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBNrMTKgtUuq4AETOy3ygbEZLY7dwzrM_8"
+          "current_key": "AIzaSyBFkC3Xa8dSlpOF_q23DaPNa_wevQHiDjs"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "547599211902-vg2ltgukub9atleomh6rk8s1p7jipq10.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "547599211902-ded4odl5t8sho553fftb0q1cmrmtsrnm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ventim.app"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../../data/user_firestore_service.dart'; // Pfad anpassen, falls du's woanders speicherst
+import '../../data/user_firestore_service.dart'; // Pfad anpassen, falls du's woanders speicherst
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
