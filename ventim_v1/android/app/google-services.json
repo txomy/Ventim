@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:547599211902:android:df8a50c35e464bfebbe72f",
+        "mobilesdk_app_id": "1:547599211902:android:fef6d77d3d0ad2e6bbe72f",
         "android_client_info": {
-          "package_name": "com.ventim.app"
+          "package_name": "com.ventim.mobile"
         }
       },
       "oauth_client": [
@@ -31,10 +31,10 @@
               "client_type": 3
             },
             {
-              "client_id": "547599211902-ded4odl5t8sho553fftb0q1cmrmtsrnm.apps.googleusercontent.com",
+              "client_id": "547599211902-5cge0bqp7skb0mc9eh1h9o9b3uacbpkc.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.ventim.app"
+                "bundle_id": "com.example.ventimV1"
               }
             }
           ]

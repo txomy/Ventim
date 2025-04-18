@@ -41,47 +41,51 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAGjqaQvSk2XlWoJKc9VbscjUEDIkuWO6A',
-    appId: '1:925331577355:web:92b157b767e232adf3050e',
-    messagingSenderId: '925331577355',
-    projectId: 'ventim-62264',
-    authDomain: 'ventim-62264.firebaseapp.com',
-    storageBucket: 'ventim-62264.firebasestorage.app',
+    apiKey: 'AIzaSyCYiClV5PETsJ1Q7oM_VFBfjaRx0FrUgYw',
+    appId: '1:547599211902:web:563fbb3fcae3501abbe72f',
+    messagingSenderId: '547599211902',
+    projectId: 'ventim-project',
+    authDomain: 'ventim-project.firebaseapp.com',
+    storageBucket: 'ventim-project.firebasestorage.app',
+    measurementId: 'G-9PVBNK5V82',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBNrMTKgtUuq4AETOy3ygbEZLY7dwzrM_8',
-    appId: '1:925331577355:android:947b03b8308f6cc9f3050e',
-    messagingSenderId: '925331577355',
-    projectId: 'ventim-62264',
-    storageBucket: 'ventim-62264.firebasestorage.app',
+    apiKey: 'AIzaSyBFkC3Xa8dSlpOF_q23DaPNa_wevQHiDjs',
+    appId: '1:547599211902:android:fef6d77d3d0ad2e6bbe72f',
+    messagingSenderId: '547599211902',
+    projectId: 'ventim-project',
+    storageBucket: 'ventim-project.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBt-txMr0uF2vI4hJsT-IGlkodk0Y4g5Cc',
-    appId: '1:925331577355:ios:92f633e40d46bc6cf3050e',
-    messagingSenderId: '925331577355',
-    projectId: 'ventim-62264',
-    storageBucket: 'ventim-62264.firebasestorage.app',
-    iosBundleId: 'com.example.ventimV1',
+    apiKey: 'AIzaSyB7gA1Gg5y9ukSnILPcuepvh17ek1jWz3k',
+    appId: '1:547599211902:ios:8b8b0e630192d733bbe72f',
+    messagingSenderId: '547599211902',
+    projectId: 'ventim-project',
+    storageBucket: 'ventim-project.firebasestorage.app',
+    iosClientId: '547599211902-8p2nffl3f6691lim7eb9787mrgt249kg.apps.googleusercontent.com',
+    iosBundleId: 'com.ventim.mobile',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBt-txMr0uF2vI4hJsT-IGlkodk0Y4g5Cc',
-    appId: '1:925331577355:ios:92f633e40d46bc6cf3050e',
-    messagingSenderId: '925331577355',
-    projectId: 'ventim-62264',
-    storageBucket: 'ventim-62264.firebasestorage.app',
-    iosBundleId: 'com.example.ventimV1',
+    apiKey: 'AIzaSyB7gA1Gg5y9ukSnILPcuepvh17ek1jWz3k',
+    appId: '1:547599211902:ios:8b8b0e630192d733bbe72f',
+    messagingSenderId: '547599211902',
+    projectId: 'ventim-project',
+    storageBucket: 'ventim-project.firebasestorage.app',
+    iosClientId: '547599211902-8p2nffl3f6691lim7eb9787mrgt249kg.apps.googleusercontent.com',
+    iosBundleId: 'com.ventim.mobile',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAGjqaQvSk2XlWoJKc9VbscjUEDIkuWO6A',
-    appId: '1:925331577355:web:283bff5674320d4ff3050e',
-    messagingSenderId: '925331577355',
-    projectId: 'ventim-62264',
-    authDomain: 'ventim-62264.firebaseapp.com',
-    storageBucket: 'ventim-62264.firebasestorage.app',
+    apiKey: 'AIzaSyCYiClV5PETsJ1Q7oM_VFBfjaRx0FrUgYw',
+    appId: '1:547599211902:web:8ead10d5c0f8eacdbbe72f',
+    messagingSenderId: '547599211902',
+    projectId: 'ventim-project',
+    authDomain: 'ventim-project.firebaseapp.com',
+    storageBucket: 'ventim-project.firebasestorage.app',
+    measurementId: 'G-VNXHMG4HP5',
   );
 
 }

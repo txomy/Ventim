@@ -63,7 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '925331577355',
     projectId: 'ventim-62264',
     storageBucket: 'ventim-62264.firebasestorage.app',
-    iosBundleId: 'com.example.ventimV1',
+    iosBundleId: 'com.ventim.mobile',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -72,7 +72,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '925331577355',
     projectId: 'ventim-62264',
     storageBucket: 'ventim-62264.firebasestorage.app',
-    iosBundleId: 'com.example.ventimV1',
+    iosBundleId: 'com.ventim.mobile',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
