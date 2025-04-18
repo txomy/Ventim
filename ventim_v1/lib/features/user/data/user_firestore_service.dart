@@ -13,15 +13,25 @@ class UserFirestoreService {
     final user = _auth.currentUser;
     if (user == null) return;
 
-    await _firestore.collection('users').doc(user.uid).set({
-      'id': user.uid,
-      'email': user.email,
-      'name': name,
-      'age': age,
-      'description': description,
-      'verified': false,
-      'profileImage': '',
-      'links': [],
-    });
+    if (name.trim().isEmpty || age <= 0) {
+      throw Exception('Ungültige Profildaten');
+    }
+
+    try {
+      await _firestore.collection('users').doc(user.uid).set({
+        'id': user.uid,
+        'email': user.email,
+        'name': name,
+        'age': age,
+        'description': description,
+        'verified': false,
+        'profileImage': '',
+        'links': [],
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      print('🔥 Fehler beim Speichern des Benutzerprofils: $e');
+      rethrow;
+    }
   }
 }
