@@ -6,16 +6,22 @@ class UserFirestoreService {
   final auth = FirebaseAuth.instance;
 
   Future<void> createUserProfile({
+    String? uid,
+    String? email,
     required String name,
     required int age,
     String description = '',
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
+    final currentUser = FirebaseAuth.instance.currentUser;
 
-    await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-      'id': user.uid,
-      'email': user.email,
+    final resolvedUid = uid ?? currentUser?.uid;
+    final resolvedEmail = email ?? currentUser?.email;
+
+    if (resolvedUid == null) throw Exception("Kein Benutzer-UID verfügbar");
+
+    await firestore.collection('users').doc(resolvedUid).set({
+      'id': resolvedUid,
+      'email': resolvedEmail,
       'name': name,
       'age': age,
       'description': description,
@@ -25,6 +31,7 @@ class UserFirestoreService {
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
+
 
 
   Future<bool> userExists(String uid) async {
@@ -32,29 +39,29 @@ class UserFirestoreService {
     return doc.exists;
   }
 
-  Future<void> createUserProfileWithId({
-  required String uid,
-  required String? email,
-  required String name,
-  required int age,
-  String description = '',
-}) async {
-  try {
-    await firestore.collection('users').doc(uid).set({
-      'id': uid,
-      'email': email,
-      'name': name,
-      'age': age,
-      'description': description,
-      'verified': false,
-      'profileImage': '',
-      'links': [],
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  } catch (e) {
-    print('🔥 Fehler beim Speichern des Benutzerprofils: $e');
-    rethrow;
-  }
-}
+  // Future<void> createUserProfileWithId({
+  //   required String uid,
+  //   required String? email,
+  //   required String name,
+  //   required int age,
+  //   String description = '',
+  // }) async {
+  //   try {
+  //     await firestore.collection('users').doc(uid).set({
+  //       'id': uid,
+  //       'email': email,
+  //       'name': name,
+  //       'age': age,
+  //       'description': description,
+  //       'verified': false,
+  //       'profileImage': '',
+  //       'links': [],
+  //       'createdAt': FieldValue.serverTimestamp(),
+  //     });
+  //   } catch (e) {
+  //     print('🔥 Fehler beim Speichern des Benutzerprofils: $e');
+  //     rethrow;
+  //   }
+  // }
 
 }

@@ -30,7 +30,7 @@ class AuthService {
       throw Exception('Registrierung erfolgreich, aber kein Benutzer-Objekt erhalten.');
     }
 
-    await firestore.createUserProfileWithId(
+    await firestore.createUserProfile(
       uid: user.uid,
       email: user.email,
       name: name,
@@ -90,7 +90,7 @@ class AuthService {
 
     final exists = await firestore.userExists(user.uid);
     if (!exists) {
-      await firestore.createUserProfileWithId(
+      await firestore.createUserProfile(
         uid: user.uid,
         email: user.email,
         name: user.displayName ?? 'Unbekannt',
