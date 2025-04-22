@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../../data/user_firestore_service.dart'; // Pfad anpassen, falls du's woanders speicherst
+import 'package:go_router/go_router.dart';
+import '../../data/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  _LoginScreenState createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -16,26 +16,26 @@ class _LoginScreenState extends State<LoginScreen> {
   final _age = TextEditingController();
   bool isRegistering = false;
 
+  final _authService = AuthService(); // 🔐 nur noch über Service
+
   void _submit() async {
     try {
       if (isRegistering) {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        await _authService.registerUser(
           email: _email.text.trim(),
           password: _password.text.trim(),
-        );
-
-        // 🔥 Profil in Firestore speichern
-        final userService = UserFirestoreService();
-        await userService.createUserProfile(
           name: _name.text.trim(),
           age: int.tryParse(_age.text.trim()) ?? 0,
         );
-
       } else {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
+        await _authService.login(
           email: _email.text.trim(),
           password: _password.text.trim(),
         );
+      }
+
+      if (mounted) {
+        context.go('/home'); // 🚀 Weiterleiten nach Erfolg
       }
     } catch (e) {
       print(e);
@@ -81,8 +81,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Text(isRegistering ? "Registrieren" : "Einloggen"),
               ),
               TextButton(
-                onPressed: () => setState(() => isRegistering = !isRegistering),
-                child: Text(isRegistering ? "Schon registriert?" : "Noch kein Account?"),
+                onPressed: () =>
+                    setState(() => isRegistering = !isRegistering),
+                child: Text(isRegistering
+                    ? "Schon registriert?"
+                    : "Noch kein Account?"),
               )
             ],
           ),

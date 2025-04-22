@@ -13,9 +13,9 @@ class UserFirestoreService {
     final user = _auth.currentUser;
     if (user == null) return;
 
-    if (name.trim().isEmpty || age <= 0) {
-      throw Exception('Ungültige Profildaten');
-    }
+    // if (name.trim().isEmpty || age <= 0) {
+    //   throw Exception('Ungültige Profildaten');
+    // }
 
     try {
       await _firestore.collection('users').doc(user.uid).set({

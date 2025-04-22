@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:ventim_v1/config/router.dart';
 import 'firebase_options.dart';
-import 'core/auth/auth_gate.dart'; // 👈 wichtig: diesen Pfad anpassen, wenn du AuthGate dort speicherst
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(const VentimApp());
+
+  runApp(const MyApp());
 }
 
-class VentimApp extends StatelessWidget {
-  const VentimApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Ventim',
-      debugShowCheckedModeBanner: false,
+      routerConfig: router, // <- hier kommt dein GoRouter rein
       theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        scaffoldBackgroundColor: Colors.white,
+        useMaterial3: true,
       ),
-      home: AuthGate(), // 👈 zeigt Login oder Home an
     );
   }
 }

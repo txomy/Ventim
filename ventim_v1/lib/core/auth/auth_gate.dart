@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../features/user/presentation/screens/login_screen.dart';
-import '../../../features/user/presentation/screens/home_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 
 class AuthGate extends StatelessWidget {
   @override
