@@ -1,57 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class EventFeedScreen extends StatelessWidget {
   const EventFeedScreen({super.key});
 
+  Future<List<Map<String, dynamic>>> fetchRecommendedEvents() async {
+    final firestore = FirebaseFirestore.instance;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return [];
+
+    final userDoc = await firestore.collection('users').doc(user.uid).get();
+    final userData = userDoc.data() ?? {};
+    final userCity = userData['city'] ?? '';
+    final interests = List<String>.from(userData['interests'] ?? []);
+    final friends = List<String>.from(userData['friendIds'] ?? []);
+
+    final query = await firestore.collection('ventim_events').get();
+
+    final scoredEvents = query.docs.map((doc) {
+      final data = doc.data();
+      double score = 0;
+
+      // Scoring basierend auf Interessen, Stadt, Freunde etc.
+      if (data['location'] == userCity) score += 2;
+      if ((data['tags'] ?? []).any((tag) => interests.contains(tag))) score += 3;
+      if (friends.contains(data['organizerId'])) score += 5;
+      if ((data['attendees'] ?? []).length > 20) score += 1;
+      if (data['type'] == 'official') score += 1;
+
+      return {...data, 'score': score};
+    }).toList();
+
+    scoredEvents.sort((a, b) => (b['score'] as double).compareTo(a['score'] as double));
+    return scoredEvents;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Event Feed')),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('ventim_events') // 👈 deine Collection
-            .orderBy('dateTime') // 👈 sortiert nach dem Event-Datum
-            .snapshots(),
+      appBar: AppBar(title: const Text('Empfohlene Events')),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: fetchRecommendedEvents(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text('Noch keine Events.'));
-          }
-
-          final events = snapshot.data!.docs;
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          final events = snapshot.data!;
+          if (events.isEmpty) return const Center(child: Text('Keine passenden Events gefunden.'));
 
           return ListView.builder(
-            padding: const EdgeInsets.all(12),
             itemCount: events.length,
             itemBuilder: (context, index) {
-              final doc = events[index];
-              final data = doc.data() as Map<String, dynamic>;
-
-              final title = data['title'] ?? 'Kein Titel';
-              final description = data['description'] ?? '';
-              final location = data['location'] ?? '';
-              final isPrivate = data['isPrivate'] ?? false;
-              final dateTime = (data['dateTime'] as Timestamp).toDate();
-
+              final event = events[index];
+              final dateTime = (event['dateTime'] as Timestamp?)?.toDate();
               return Card(
-                margin: const EdgeInsets.only(bottom: 12),
+                margin: const EdgeInsets.all(8),
                 child: ListTile(
-                  title: Text(title),
+                  title: Text(event['title'] ?? 'Kein Titel'),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(description),
-                      const SizedBox(height: 4),
-                      Text('📍 Ort: $location'),
-                      Text('🔒 ${isPrivate ? "Privat" : "Öffentlich"}'),
+                      Text(event['description'] ?? ''),
+                      Text('📍 ${event['location'] ?? 'Unbekannt'}'),
+                      Text('🔒 ${event['isPrivate'] ? 'Privat' : 'Öffentlich'}'),
+                      Text('Score: ${event['score']?.toStringAsFixed(1)}'),
                     ],
                   ),
                   trailing: Text(
-                    '${dateTime.day}.${dateTime.month}.${dateTime.year}',
+                    dateTime != null
+                        ? '${dateTime.day}.${dateTime.month}.${dateTime.year}'
+                        : '',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
