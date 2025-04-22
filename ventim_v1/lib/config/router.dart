@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:ventim_v1/core/ui/app_shell.dart';
 import 'package:ventim_v1/features/home/presentation/screens/home_screen.dart';
@@ -7,20 +8,35 @@ import 'package:ventim_v1/features/user/presentation/screens/login_screen.dart';
 import 'package:ventim_v1/features/user/presentation/screens/profile_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/event_feed_screen.dart';
 
-// Globaler Router
-final GoRouter router = GoRouter(
+final router = GoRouter(
   initialLocation: '/login',
   debugLogDiagnostics: true,
-  routes: [
 
-    // Screens ohne Navigation Bar (z. B. Login)
+  // 🔐 Auth-Redirect
+    redirect: (context, state) {
+    final user = FirebaseAuth.instance.currentUser;
+    final isLoggedIn = user != null;
+    final isLoggingIn = state.uri.path == '/login';
+
+    if (!isLoggedIn && !isLoggingIn) {
+      return '/login';
+    }
+
+    if (isLoggedIn && isLoggingIn) {
+      return '/home';
+    }
+
+    return null;
+  },
+
+
+  routes: [
     GoRoute(
       path: '/login',
       name: 'login',
       builder: (context, state) => const LoginScreen(),
     ),
 
-    // Screens mit Navigation Bar (Home, Events, Profile)
     ShellRoute(
       builder: (context, state, child) => AppShell(child: child),
       routes: [
