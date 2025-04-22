@@ -2,15 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class UserFirestoreService {
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  final firestore = FirebaseFirestore.instance;
+  final auth = FirebaseAuth.instance;
 
   Future<void> createUserProfile({
     required String name,
     required int age,
     String description = '',
   }) async {
-    final user = _auth.currentUser;
+    final user = auth.currentUser;
     if (user == null) return;
 
     // if (name.trim().isEmpty || age <= 0) {
@@ -18,7 +18,7 @@ class UserFirestoreService {
     // }
 
     try {
-      await _firestore.collection('users').doc(user.uid).set({
+      await firestore.collection('users').doc(user.uid).set({
         'id': user.uid,
         'email': user.email,
         'name': name,
@@ -34,4 +34,8 @@ class UserFirestoreService {
       rethrow;
     }
   }
+  Future<bool> userExists(String uid) async {
+  final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+  return doc.exists;
+}
 }

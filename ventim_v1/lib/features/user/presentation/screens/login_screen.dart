@@ -1,46 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/auth_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:ventim_v1/features/user/presentation/widgets/google_signin_button_web.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() => LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _name = TextEditingController();
-  final _age = TextEditingController();
+class LoginScreenState extends State<LoginScreen> {
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final name = TextEditingController();
+  final age = TextEditingController();
   bool isRegistering = false;
 
-  final _authService = AuthService(); // 🔐 nur noch über Service
+  final authService = AuthService();
 
-  void _submit() async {
+  Future<void> submit() async {
     try {
       if (isRegistering) {
-        await _authService.registerUser(
-          email: _email.text.trim(),
-          password: _password.text.trim(),
-          name: _name.text.trim(),
-          age: int.tryParse(_age.text.trim()) ?? 0,
+        await authService.registerUser(
+          email: email.text.trim(),
+          password: password.text.trim(),
+          name: name.text.trim(),
+          age: int.tryParse(age.text.trim()) ?? 0,
         );
       } else {
-        await _authService.login(
-          email: _email.text.trim(),
-          password: _password.text.trim(),
+        await authService.login(
+          email: email.text.trim(),
+          password: password.text.trim(),
         );
       }
 
-      if (mounted) {
-        context.go('/home'); // 🚀 Weiterleiten nach Erfolg
-      }
+      if (mounted) context.go('/home');
     } catch (e) {
-      print(e);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Fehler: ${e.toString()}")),
+      );
+    }
+  }
+
+  Future<void> loginWithGoogleMobile() async {
+    try {
+      await authService.signInWithGoogle();
+      if (mounted) context.go('/home');
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Google-Login fehlgeschlagen: $e")),
       );
     }
   }
@@ -55,38 +65,53 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             children: [
               TextField(
-                controller: _email,
+                controller: email,
                 decoration: const InputDecoration(labelText: "E-Mail"),
               ),
               TextField(
-                controller: _password,
+                controller: password,
                 decoration: const InputDecoration(labelText: "Passwort"),
                 obscureText: true,
               ),
               if (isRegistering) ...[
                 const SizedBox(height: 10),
                 TextField(
-                  controller: _name,
+                  controller: name,
                   decoration: const InputDecoration(labelText: "Name"),
                 ),
                 TextField(
-                  controller: _age,
+                  controller: age,
                   decoration: const InputDecoration(labelText: "Alter"),
                   keyboardType: TextInputType.number,
                 ),
               ],
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: _submit,
+                onPressed: submit,
                 child: Text(isRegistering ? "Registrieren" : "Einloggen"),
               ),
               TextButton(
-                onPressed: () =>
-                    setState(() => isRegistering = !isRegistering),
+                onPressed: () => setState(() => isRegistering = !isRegistering),
                 child: Text(isRegistering
                     ? "Schon registriert?"
                     : "Noch kein Account?"),
-              )
+              ),
+              const SizedBox(height: 24),
+              const Divider(),
+              const SizedBox(height: 12),
+
+              // 🔁 Google Login Web/Mobile getrennt
+              kIsWeb
+                  ? GoogleSignInButtonWeb(
+                      onSuccess: () {
+                        context.go('/home');
+                      },
+                    )
+                  : ElevatedButton.icon(
+                      icon: const Icon(Icons.login),
+                      label: const Text("Mit Google anmelden"),
+                      onPressed: loginWithGoogleMobile,
+                    ),
             ],
           ),
         ),

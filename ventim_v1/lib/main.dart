@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Ventim',
-      routerConfig: router, // <- hier kommt dein GoRouter rein
+      routerConfig: router, 
       theme: ThemeData(
         useMaterial3: true,
       ),
