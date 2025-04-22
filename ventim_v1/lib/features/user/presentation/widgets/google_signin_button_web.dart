@@ -3,11 +3,11 @@ library google_identity;
 
 import 'dart:html' as html;
 import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:js/js.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../data/user_firestore_service.dart';
 
 @JS('google.accounts.id.initialize')
 external void gsiInit(GSIConfig config);
@@ -61,14 +61,31 @@ class GoogleSignInButtonWeb extends StatelessWidget {
 
         gsiInit(
           GSIConfig(
-            client_id:
-                html.document.querySelector('meta[name="google-signin-client_id"]')?.getAttribute('content') ??
-                    '',
+            client_id: html.document
+                    .querySelector('meta[name="google-signin-client_id"]')
+                    ?.getAttribute('content') ??
+                '',
             callback: allowInterop((GSIResponse response) async {
               final credential = GoogleAuthProvider.credential(
                 idToken: response.credential,
               );
-              await FirebaseAuth.instance.signInWithCredential(credential);
+              final userCredential =
+                  await FirebaseAuth.instance.signInWithCredential(credential);
+
+              // 🔥 Firestore-Profil anlegen
+              final user = userCredential.user;
+              if (user != null) {
+                final service = UserFirestoreService();
+                final exists = await service.userExists(user.uid);
+                if (!exists) {
+                  await service.createUserProfile(
+                    name: user.displayName ?? 'Unbekannt',
+                    age: 0,
+                    description: '',
+                  );
+                }
+              }
+
               onSuccess();
             }),
           ),

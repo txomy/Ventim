@@ -10,32 +10,51 @@ class UserFirestoreService {
     required int age,
     String description = '',
   }) async {
-    final user = auth.currentUser;
+    final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    // if (name.trim().isEmpty || age <= 0) {
-    //   throw Exception('Ungültige Profildaten');
-    // }
-
-    try {
-      await firestore.collection('users').doc(user.uid).set({
-        'id': user.uid,
-        'email': user.email,
-        'name': name,
-        'age': age,
-        'description': description,
-        'verified': false,
-        'profileImage': '',
-        'links': [],
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      print('🔥 Fehler beim Speichern des Benutzerprofils: $e');
-      rethrow;
-    }
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+      'id': user.uid,
+      'email': user.email,
+      'name': name,
+      'age': age,
+      'description': description,
+      'verified': false,
+      'profileImage': '',
+      'links': [],
+      'createdAt': FieldValue.serverTimestamp(),
+    });
   }
+
+
   Future<bool> userExists(String uid) async {
-  final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
-  return doc.exists;
+    final doc = await firestore.collection('users').doc(uid).get();
+    return doc.exists;
+  }
+
+  Future<void> createUserProfileWithId({
+  required String uid,
+  required String? email,
+  required String name,
+  required int age,
+  String description = '',
+}) async {
+  try {
+    await firestore.collection('users').doc(uid).set({
+      'id': uid,
+      'email': email,
+      'name': name,
+      'age': age,
+      'description': description,
+      'verified': false,
+      'profileImage': '',
+      'links': [],
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  } catch (e) {
+    print('🔥 Fehler beim Speichern des Benutzerprofils: $e');
+    rethrow;
+  }
 }
+
 }

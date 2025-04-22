@@ -1,6 +1,8 @@
 # VENTIM_V1
 
 Social Media Event App built with Flutter and Firebase using Clean Architecture.
+flutter run -d chrome --web-port=5173
+
 
 ## Features
 

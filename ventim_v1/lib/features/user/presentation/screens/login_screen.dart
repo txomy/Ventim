@@ -36,7 +36,11 @@ class LoginScreenState extends State<LoginScreen> {
         );
       }
 
-      if (mounted) context.go('/home');
+     if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.go('/home');
+      });
+    }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Fehler: ${e.toString()}")),
@@ -104,7 +108,7 @@ class LoginScreenState extends State<LoginScreen> {
               kIsWeb
                   ? GoogleSignInButtonWeb(
                       onSuccess: () {
-                        context.go('/home');
+                        if (mounted) context.go('/home');
                       },
                     )
                   : ElevatedButton.icon(
