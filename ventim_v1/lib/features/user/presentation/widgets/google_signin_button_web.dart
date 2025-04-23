@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:js/js.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../data/user_firestore_service.dart';
+import 'package:ventim_v1/features/user/data/services/user_firestore_service.dart';
 
 @JS('google.accounts.id.initialize')
 external void gsiInit(GSIConfig config);

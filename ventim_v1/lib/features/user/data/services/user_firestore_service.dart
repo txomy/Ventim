@@ -32,7 +32,9 @@ class UserFirestoreService {
     });
   }
 
-
+  Future<void> saveUser(Map<String, dynamic> data, String uid) async {
+    await firestore.collection('users').doc(uid).set(data);
+  }
 
   Future<bool> userExists(String uid) async {
     final doc = await firestore.collection('users').doc(uid).get();
@@ -63,5 +65,4 @@ class UserFirestoreService {
   //     rethrow;
   //   }
   // }
-
 }

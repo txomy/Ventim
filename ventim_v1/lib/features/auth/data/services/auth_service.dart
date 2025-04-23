@@ -1,8 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-
-import 'user_firestore_service.dart';
+import 'package:ventim_v1/features/user/data/services/user_firestore_service.dart';
+import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
+import 'package:ventim_v1/features/user/data/models/user_model.dart';
 
 class AuthService {
   final auth = FirebaseAuth.instance;
@@ -30,12 +31,18 @@ class AuthService {
       throw Exception('Registrierung erfolgreich, aber kein Benutzer-Objekt erhalten.');
     }
 
-    await firestore.createUserProfile(
-      uid: user.uid,
-      email: user.email,
+    final newUser = RegularUserEntity(
+      id: user.uid,
       name: name,
       age: age,
+      verified: age >= 18,
+      description: '',
+      profileImage: '',
+      links: [],
+      friends: [],
     );
+
+    await firestore.saveUser(UserModel.toMap(newUser), user.uid);
   }
 
   Future<void> login({
@@ -90,12 +97,18 @@ class AuthService {
 
     final exists = await firestore.userExists(user.uid);
     if (!exists) {
-      await firestore.createUserProfile(
-        uid: user.uid,
-        email: user.email,
+      final newUser = RegularUserEntity(
+        id: user.uid,
         name: user.displayName ?? 'Unbekannt',
         age: 0,
+        verified: false,
+        description: '',
+        profileImage: user.photoURL ?? '',
+        links: [],
+        friends: [],
       );
+
+      await firestore.saveUser(UserModel.toMap(newUser), user.uid);
     }
   }
 }

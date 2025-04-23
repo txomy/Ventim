@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../data/auth_service.dart';
+import 'package:ventim_v1/features/auth/data/services/auth_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ventim_v1/features/user/presentation/widgets/google_signin_button_web.dart';
 
