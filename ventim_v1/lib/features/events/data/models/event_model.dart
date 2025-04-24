@@ -39,9 +39,9 @@ class EventModel {
         description: map['description'],
         genre: genre,
         popularity: (map['popularity'] as num).toDouble(),
-        isPrivate: map['private'],
-        request: map['request'],
-        mutual: map['mutual'],
+        isPrivate: map['isPrivate'] as bool? ?? false,
+        request: map['request'] as bool? ?? false,
+        mutual: map['mutual'] as bool? ?? false,
         organizerIds: parseIds(map['organizer']),
         promoterIds: parseIds(map['promoters']),
         guestIds: parseIds(map['guests']),
@@ -61,7 +61,7 @@ class EventModel {
       'description': event.description,
       'genre': event.genre.name,
       'popularity': event.popularity,
-      'private': event.isPrivate,
+      'isPrivate': event.isPrivate,
       'request': event.request,
       'mutual': event.mutual,
       'organizer': event.organizerIds,
@@ -91,7 +91,7 @@ class EventModel {
     switch (str) {
       case 'friends':
         return VentimType.friends;
-      case 'private':
+      case 'isPrivate':
         return VentimType.private;
       default:
         return VentimType.open;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ventim_v1/features/events/domain/entities/genre.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,6 +24,7 @@ class _CreateOpenVentimScreenState extends State<CreateOpenVentimScreen> {
   DateTime? _selectedDateTime;
   Genre? _selectedGenre;
   double _popularity = 50;
+  bool _request = false;
 
   void _pickDateTime() async {
     final date = await showDatePicker(
@@ -71,7 +73,7 @@ class _CreateOpenVentimScreenState extends State<CreateOpenVentimScreen> {
       genre: _selectedGenre!,
       popularity: _popularity,
       isPrivate: false,
-      request: false,
+      request: _request,
       mutual: false,
       organizerIds: [user.uid],
       promoterIds: [],
@@ -87,7 +89,7 @@ class _CreateOpenVentimScreenState extends State<CreateOpenVentimScreen> {
       await useCase(event);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Ventim erfolgreich erstellt!")));
-      Navigator.pop(context);
+      context.go('/home');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Fehler: $e")));
     }
@@ -151,6 +153,11 @@ class _CreateOpenVentimScreenState extends State<CreateOpenVentimScreen> {
                 onChanged: (v) => setState(() => _popularity = v),
               ),
               const SizedBox(height: 24),
+              SwitchListTile(
+                title: const Text("Beitritt nur mit Anfrage (Request)"),
+                value: _request,
+                onChanged: (v) => setState(() => _request = v),
+              ),
               ElevatedButton.icon(
                 icon: const Icon(Icons.send),
                 label: const Text("Ventim erstellen"),
