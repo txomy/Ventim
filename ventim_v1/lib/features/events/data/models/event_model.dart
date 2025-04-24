@@ -2,8 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ventim_v1/features/events/domain/entities/event_entity.dart';
 import 'package:ventim_v1/features/events/domain/entities/ventim_event_entity.dart';
 import 'package:ventim_v1/features/events/domain/entities/official_event_entity.dart';
-import 'package:ventim_v1/features/user/data/models/user_model.dart';
-import 'package:ventim_v1/features/user/domain/entities/user_entity.dart';
 import 'package:ventim_v1/features/events/domain/entities/genre.dart';
 
 class EventModel {
@@ -12,11 +10,9 @@ class EventModel {
 
     final genre = GenreExtension.fromString(map['genre']);
 
-    List<UserEntity> parseUsers(dynamic list) {
+    List<String> parseIds(dynamic list) {
       if (list == null) return [];
-      return (list as List)
-          .map((e) => UserModel.fromMap(e, e['id']))
-          .toList();
+      return List<String>.from(list);
     }
 
     if (type == 'official') {
@@ -29,10 +25,10 @@ class EventModel {
         genre: genre,
         popularity: (map['popularity'] as num).toDouble(),
         request: map['request'],
-        organizer: parseUsers(map['organizer']),
-        promoters: parseUsers(map['promoters']),
-        guests: parseUsers(map['guests']),
-        requestlist: parseUsers(map['requestlist']),
+        organizerIds: parseIds(map['organizer']),
+        promoterIds: parseIds(map['promoters']),
+        guestIds: parseIds(map['guests']),
+        requestlistIds: parseIds(map['requestlist']),
       );
     } else {
       return VentimEventEntity(
@@ -46,21 +42,18 @@ class EventModel {
         isPrivate: map['private'],
         request: map['request'],
         mutual: map['mutual'],
-        organizer: parseUsers(map['organizer']),
-        promoters: parseUsers(map['promoters']),
-        guests: parseUsers(map['guests']),
-        whitelist: parseUsers(map['whitelist']),
-        requestlist: parseUsers(map['requestlist']),
+        organizerIds: parseIds(map['organizer']),
+        promoterIds: parseIds(map['promoters']),
+        guestIds: parseIds(map['guests']),
+        whitelistIds: parseIds(map['whitelist']),
+        requestlistIds: parseIds(map['requestlist']),
         type: _stringToVentimType(map['ventimType']),
       );
     }
   }
 
   static Map<String, dynamic> toMap(EventEntity event) {
-    List<Map<String, dynamic>> serializeUsers(List<UserEntity> users) =>
-        users.map((u) => UserModel.toMap(u)).toList();
-
-    final base = {
+    Map<String, dynamic> base = {
       'id': event.id,
       'name': event.name,
       'location': event.location,
@@ -71,11 +64,11 @@ class EventModel {
       'private': event.isPrivate,
       'request': event.request,
       'mutual': event.mutual,
-      'organizer': serializeUsers(event.organizer),
-      'promoters': serializeUsers(event.promoters),
-      'guests': serializeUsers(event.guests),
-      'whitelist': serializeUsers(event.whitelist),
-      'requestlist': serializeUsers(event.requestlist),
+      'organizer': event.organizerIds,
+      'promoters': event.promoterIds,
+      'guests': event.guestIds,
+      'whitelist': event.whitelistIds,
+      'requestlist': event.requestlistIds,
     };
 
     if (event is VentimEventEntity) {

@@ -20,11 +20,11 @@ class VentimEventEntity extends EventEntity {
     required super.isPrivate,
     required super.request,
     required super.mutual,
-    required super.organizer,
-    required super.promoters,
-    required super.guests,
-    required super.whitelist,
-    required super.requestlist,
+    required super.organizerIds,
+    required super.promoterIds,
+    required super.guestIds,
+    required super.whitelistIds,
+    required super.requestlistIds,
     required this.type,
   });
 }

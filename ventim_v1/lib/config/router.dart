@@ -8,6 +8,11 @@ import 'package:ventim_v1/features/user/presentation/screens/login_screen.dart';
 import 'package:ventim_v1/features/user/presentation/screens/profile_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/event_feed_screen.dart';
 
+import 'package:ventim_v1/features/events/presentation/screens/create_open_ventim_screen.dart';
+import 'package:ventim_v1/features/events/presentation/screens/create_friends_ventim_screen.dart';
+import 'package:ventim_v1/features/events/presentation/screens/create_private_ventim_screen.dart';
+
+
 final router = GoRouter(
   initialLocation: '/login',
   debugLogDiagnostics: true,
@@ -57,5 +62,21 @@ final router = GoRouter(
         ),
       ],
     ),
-  ],
+
+    GoRoute(
+      path: '/createVentimOpen',
+      name: 'createVentimOpen',
+      builder: (context, state) => const CreateOpenVentimScreen(),
+    ),
+    GoRoute(
+      path: '/createVentimFriends',
+      name: 'createVentimFriends',
+      builder: (context, state) => const CreateFriendsVentimScreen(),
+    ),
+    GoRoute(
+      path: '/createVentimPrivate',
+      name: 'createVentimPrivate',
+      builder: (context, state) => const CreatePrivateVentimScreen(),
+    ),
+  ]
 );

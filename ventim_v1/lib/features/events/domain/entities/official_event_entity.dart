@@ -10,13 +10,13 @@ class OfficialEventEntity extends EventEntity {
     required super.genre,
     required super.popularity,
     required super.request,
-    required super.organizer,
-    required super.promoters,
-    required super.guests,
-    required super.requestlist,
+    required super.organizerIds,
+    required super.promoterIds,
+    required super.guestIds,
+    required super.requestlistIds,
   }) : super(
           isPrivate: false,
           mutual: false,
-          whitelist: const [],
+          whitelistIds: const [],
         );
 }

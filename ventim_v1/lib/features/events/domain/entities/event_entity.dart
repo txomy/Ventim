@@ -1,5 +1,4 @@
 import 'genre.dart';
-import 'package:ventim_v1/features/user/domain/entities/user_entity.dart';
 
 abstract class EventEntity {
   final String id;
@@ -14,11 +13,11 @@ abstract class EventEntity {
   final bool request;
   final bool mutual;
 
-  final List<UserEntity> organizer;
-  final List<UserEntity> promoters;
-  final List<UserEntity> guests;
-  final List<UserEntity> whitelist;
-  final List<UserEntity> requestlist;
+  final List<String> organizerIds;
+  final List<String> promoterIds;
+  final List<String> guestIds;
+  final List<String> whitelistIds;
+  final List<String> requestlistIds;
 
   const EventEntity({
     required this.id,
@@ -31,10 +30,10 @@ abstract class EventEntity {
     required this.isPrivate,
     required this.request,
     required this.mutual,
-    required this.organizer,
-    required this.promoters,
-    required this.guests,
-    required this.whitelist,
-    required this.requestlist,
+    required this.organizerIds,
+    required this.promoterIds,
+    required this.guestIds,
+    required this.whitelistIds,
+    required this.requestlistIds,
   });
 }

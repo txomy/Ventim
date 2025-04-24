@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../../events/presentation/screens/create_event_screen.dart'; 
+import 'package:ventim_v1/features/events/presentation/widgets/ventim_type_selector.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -31,14 +31,9 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               icon: const Icon(Icons.event),
-              label: const Text("Neues Event erstellen"),
+              label: const Text("Neues Ventim erstellen"),
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CreateEventScreen(),
-                  ),
-                );
+                showVentimTypeSelector(context);
               },
             ),
           ],
