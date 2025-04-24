@@ -56,44 +56,49 @@ class _CreatePrivateVentimScreenState extends State<CreatePrivateVentimScreen> {
   }
 
   Future<void> _showWhitelistDialog() async {
-    final selected = Set<String>.from(_whitelist); // kopie vom aktuellen Stand
+    final selected = Set<String>.from(_whitelist); // Kopie vom aktuellen Stand
 
     final result = await showDialog<List<String>>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text("Whitelist auswählen"),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: ListView(
-              shrinkWrap: true,
-              children: _mockFriends.map((friend) {
-                return CheckboxListTile(
-                  value: selected.contains(friend['id']),
-                  title: Text(friend['name']!),
-                  onChanged: (checked) {
-                    setState(() {
-                      if (checked == true) {
-                        selected.add(friend['id']!);
-                      } else {
-                        selected.remove(friend['id']);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Abbrechen"),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, selected.toList()),
-              child: const Text("Fertig"),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text("Whitelist auswählen"),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _mockFriends.map((friend) {
+                    final isSelected = selected.contains(friend['id']);
+                    return CheckboxListTile(
+                      value: isSelected,
+                      title: Text(friend['name']!),
+                      onChanged: (checked) {
+                        setState(() {
+                          if (checked == true) {
+                            selected.add(friend['id']!);
+                          } else {
+                            selected.remove(friend['id']);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Abbrechen"),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, selected.toList()),
+                  child: const Text("Fertig"),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -104,6 +109,7 @@ class _CreatePrivateVentimScreenState extends State<CreatePrivateVentimScreen> {
       });
     }
   }
+
 
 
   void _submit() async {
