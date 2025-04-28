@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:js/js.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:ventim_v1/features/user/data/services/user_firestore_service.dart';
 
 @JS('google.accounts.id.initialize')
 external void gsiInit(GSIConfig config);
@@ -43,16 +42,16 @@ class GSIButtonConfig {
 }
 
 class GoogleSignInButtonWeb extends StatelessWidget {
-  final VoidCallback onSuccess;
+  final Future<void> Function(User user) onSignInSuccess;
 
-  const GoogleSignInButtonWeb({super.key, required this.onSuccess});
+  const GoogleSignInButtonWeb({super.key, required this.onSignInSuccess});
 
   @override
   Widget build(BuildContext context) {
     if (!kIsWeb) return const SizedBox.shrink();
 
-    // 🔁 Register HTML View
     const viewType = 'google-signin-button';
+
     // ignore: undefined_prefixed_name
     ui.platformViewRegistry.registerViewFactory(
       viewType,
@@ -72,21 +71,10 @@ class GoogleSignInButtonWeb extends StatelessWidget {
               final userCredential =
                   await FirebaseAuth.instance.signInWithCredential(credential);
 
-              // 🔥 Firestore-Profil anlegen
               final user = userCredential.user;
               if (user != null) {
-                final service = UserFirestoreService();
-                final exists = await service.userExists(user.uid);
-                if (!exists) {
-                  await service.createUserProfile(
-                    name: user.displayName ?? 'Unbekannt',
-                    age: 0,
-                    description: '',
-                  );
-                }
+                await onSignInSuccess(user);
               }
-
-              onSuccess();
             }),
           ),
         );

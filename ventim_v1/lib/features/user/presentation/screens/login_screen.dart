@@ -5,6 +5,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:ventim_v1/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:ventim_v1/features/user/presentation/widgets/google_signin_button_web.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
+import 'package:ventim_v1/features/user/domain/usecases/create_user_usecase.dart';
+import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -102,7 +108,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     // 🔁 Google Login Web/Mobile getrennt (später verbessern)
                     kIsWeb
                         ? GoogleSignInButtonWeb(
-                            onSuccess: () {
+                            onSignInSuccess: (user) async {
+                              await handleGoogleUser(user);
                               if (mounted) context.go('/home');
                             },
                           )
@@ -116,5 +123,28 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
     );
+  }
+
+  Future<void> handleGoogleUser(User user) async {
+    final firestore = FirebaseFirestore.instance;
+
+    final userExistsUseCase = UserExistsUseCase(firestore);
+    final exists = await userExistsUseCase(user.uid);
+
+    if (!exists) {
+      final newUser = RegularUserEntity(
+        id: user.uid,
+        name: user.displayName ?? 'Unbekannt',
+        age: 0,
+        verified: false,
+        description: '',
+        profileImage: user.photoURL ?? '',
+        links: [],
+        friends: [],
+      );
+
+      final createUserUseCase = CreateUserUseCase(UserRepositoryImpl(firestore));
+      await createUserUseCase(newUser);
+    }
   }
 }

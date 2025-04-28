@@ -30,6 +30,8 @@ class AuthController extends ChangeNotifier {
     try {
       final userCredential = await loginUseCase(email: email, password: password);
       _currentUser = userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      throw _mapFirebaseAuthException(e);
     } catch (e) {
       rethrow;
     } finally {
@@ -37,11 +39,14 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+
   Future<void> logout() async {
     _setLoading(true);
     try {
       await logoutUseCase();
       _currentUser = null;
+    } on FirebaseAuthException catch (e) {
+      throw _mapFirebaseAuthException(e);
     } catch (e) {
       rethrow;
     } finally {
@@ -62,10 +67,29 @@ class AuthController extends ChangeNotifier {
     try {
       final userCredential = await registerUseCase(email: email, password: password);
       _currentUser = userCredential.user;
+    } on FirebaseAuthException catch (e) {
+      throw _mapFirebaseAuthException(e);
     } catch (e) {
       rethrow;
     } finally {
       _setLoading(false);
+    }
+  }
+
+  String _mapFirebaseAuthException(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'user-not-found':
+        return 'Kein Nutzer mit dieser E-Mail gefunden.';
+      case 'wrong-password':
+        return 'Falsches Passwort.';
+      case 'email-already-in-use':
+        return 'Diese E-Mail wird bereits verwendet.';
+      case 'invalid-email':
+        return 'Ungültige E-Mail-Adresse.';
+      case 'weak-password':
+        return 'Passwort ist zu schwach.';
+      default:
+        return 'Ein unbekannter Fehler ist aufgetreten. (${e.code})';
     }
   }
 }
