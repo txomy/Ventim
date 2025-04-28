@@ -8,6 +8,7 @@ import 'package:ventim_v1/features/user/presentation/widgets/google_signin_butto
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
 import 'package:ventim_v1/features/user/domain/usecases/create_user_usecase.dart';
+import 'package:ventim_v1/features/user/domain/usecases/user_exists_usecase.dart';
 import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
