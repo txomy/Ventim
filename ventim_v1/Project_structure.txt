@@ -126,6 +126,7 @@ lib\features\user\domain\usecases\
 -user_exists_usecase.dart
 -delete_user_usecase.dart
 -check_username_available_usecase.dart
+-update_username_usecase.dart
 
 lib\features\user\presentation\screens\
 -login_screen.dart

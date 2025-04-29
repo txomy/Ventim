@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ventim_v1/features/user/domain/entities/user_entity.dart';
 import 'package:ventim_v1/features/user/data/models/user_model.dart';
 import 'package:ventim_v1/features/user/domain/repositories/user_repository.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:ventim_v1/features/user/domain/repositories/user_repository.dart';
+// import 'package:cloud_firestore/cloud_firestore.dart';
+// import 'package:ventim_v1/features/user/domain/repositories/user_repository.dart';
 
 class UserRepositoryImpl implements UserRepository {
   final FirebaseFirestore firestore;
@@ -26,4 +26,12 @@ class UserRepositoryImpl implements UserRepository {
 
     return result.docs.isEmpty;
   }
+
+  @override
+Future<void> updateUsername(String userId, String username) async {
+  await firestore.collection('users').doc(userId).set(
+    {'username': username},
+    SetOptions(merge: true),
+  );
+}
 }

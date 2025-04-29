@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart'; // ⬅️ Wichtig für context.go
-import 'package:ventim_v1/features/events/domain/entities/ventim_event_entity.dart';
+// import 'package:ventim_v1/features/events/domain/entities/ventim_event_entity.dart';
 
 Future<void> showVentimTypeSelector(BuildContext context) async {
   showModalBottomSheet(

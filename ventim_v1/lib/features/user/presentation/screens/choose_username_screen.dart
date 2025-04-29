@@ -5,6 +5,7 @@ import 'package:ventim_v1/features/user/domain/usecases/check_username_available
 import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ventim_v1/features/user/domain/usecases/update_username_usecase.dart';
 
 class ChooseUsernameScreen extends StatefulWidget {
   const ChooseUsernameScreen({super.key});
@@ -36,16 +37,15 @@ class _ChooseUsernameScreenState extends State<ChooseUsernameScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
-    await FirebaseFirestore.instance
-      .collection('users')
-      .doc(uid)
-      .set({
-        'username': _controller.text.trim(),
-      }, SetOptions(merge: true));
+    final useCase = UpdateUsernameUseCase(
+      UserRepositoryImpl(FirebaseFirestore.instance),
+    );
 
+    await useCase(uid, _controller.text.trim());
 
     if (mounted) context.go('/setupProfileImage');
   }
+
 
   @override
   Widget build(BuildContext context) {
