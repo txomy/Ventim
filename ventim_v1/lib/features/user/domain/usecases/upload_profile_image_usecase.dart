@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../repositories/user_repository.dart';
 
 class UploadProfileImageUseCase {
@@ -6,7 +7,11 @@ class UploadProfileImageUseCase {
 
   UploadProfileImageUseCase(this.repository);
 
-  Future<String> call(String userId, Uint8List imageBytes) {
-    return repository.uploadProfileImage(userId, imageBytes);
+  Future<void> call(Uint8List imageBytes) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw Exception('Nicht eingeloggt');
+
+    final imageUrl = await repository.uploadProfileImage(uid, imageBytes);
+    await repository.updateProfileImageUrl(uid, imageUrl);
   }
 }

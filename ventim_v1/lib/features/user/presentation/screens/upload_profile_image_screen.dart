@@ -2,12 +2,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ventim_v1/features/user/data/services/storage_service.dart';
 import 'package:ventim_v1/features/user/domain/usecases/upload_profile_image_usecase.dart';
+import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UploadProfileImageScreen extends StatefulWidget {
   const UploadProfileImageScreen({super.key});
@@ -31,46 +29,27 @@ class _UploadProfileImageScreenState extends State<UploadProfileImageScreen> {
 
   Future<void> _uploadAndFinish(BuildContext context) async {
     if (_selectedImage == null) {
-      await _confirmWithoutImage(context);
+      if (context.mounted) context.go('/home');
       return;
     }
 
     setState(() => _isUploading = true);
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
 
     try {
       final bytes = await _selectedImage!.readAsBytes();
 
       final uploadUseCase = UploadProfileImageUseCase(
-        StorageService(FirebaseStorage.instance),
-      );
-      final imageUrl = await uploadUseCase(
-        userId: uid,
-        bytes: bytes,
+        UserRepositoryImpl(FirebaseFirestore.instance),
       );
 
-      await _saveToUser(imageUrl);
+      await uploadUseCase(bytes);
+
       if (context.mounted) context.go('/home');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Fehler: $e')));
     } finally {
       setState(() => _isUploading = false);
     }
-  }
-
-  Future<void> _confirmWithoutImage(BuildContext context) async {
-    await _saveToUser('');
-    if (context.mounted) context.go('/home');
-  }
-
-  Future<void> _saveToUser(String imageUrl) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
-    await FirebaseFirestore.instance.collection('users').doc(uid).update({
-      'profileImage': imageUrl,
-    });
   }
 
   @override
@@ -95,13 +74,16 @@ class _UploadProfileImageScreenState extends State<UploadProfileImageScreen> {
               label: const Text("Bild auswählen"),
             ),
             const Spacer(),
-            if (_isUploading) const CircularProgressIndicator(),
-            if (!_isUploading)
+            if (_isUploading)
+              const CircularProgressIndicator()
+            else
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   OutlinedButton(
-                    onPressed: () => _confirmWithoutImage(context),
+                    onPressed: () {
+                      if (context.mounted) context.go('/home');
+                    },
                     child: const Text("Überspringen"),
                   ),
                   ElevatedButton(

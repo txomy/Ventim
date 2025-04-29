@@ -1,12 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:ventim_v1/features/user/domain/entities/user_entity.dart';
-import 'package:ventim_v1/features/user/data/models/user_model.dart';
-import 'package:ventim_v1/features/user/domain/repositories/user_repository.dart';
 import 'dart:typed_data';
-import '../services/storage_service.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-// import 'package:cloud_firestore/cloud_firestore.dart';
-// import 'package:ventim_v1/features/user/domain/repositories/user_repository.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/user_repository.dart';
+import '../models/user_model.dart';
+import '../services/storage_service.dart';
 
 class UserRepositoryImpl implements UserRepository {
   final FirebaseFirestore firestore;
@@ -27,7 +27,6 @@ class UserRepositoryImpl implements UserRepository {
         .where('username', isEqualTo: username)
         .limit(1)
         .get();
-
     return result.docs.isEmpty;
   }
 
@@ -42,5 +41,12 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Future<String> uploadProfileImage(String userId, Uint8List imageBytes) {
     return storage.uploadProfileImage(userId, imageBytes);
+  }
+
+  @override
+  Future<void> updateProfileImageUrl(String userId, String imageUrl) async {
+    await firestore.collection('users').doc(userId).update({
+      'profileImage': imageUrl,
+    });
   }
 }
