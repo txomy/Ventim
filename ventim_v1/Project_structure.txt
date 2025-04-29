@@ -99,6 +99,29 @@ lib\features\home\presentation\screens\
 
 -----
 
+lib\features\search\data\repositories\
+-search_repository_impl.dart
+
+lib\features\search\domain\entities\
+-search_result_entity.dart
+
+lib\features\search\domain\repositories\
+-search_repository.dart
+
+lib\features\search\domain\usecases\
+-search_all_usecase.dart
+
+lib\features\search\presentation\controllers\
+-search_controller.dart
+
+lib\features\search\presentation\screens\
+-search_screen.dart
+
+lib\features\search\presentation\widgets\
+-search_result_card.dart
+
+-----
+
 lib\features\tickets
 -noch leer
 

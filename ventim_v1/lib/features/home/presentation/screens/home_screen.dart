@@ -30,6 +30,23 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            GestureDetector(
+              onTap: () => context.go('/search'),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: const [
+                    Icon(Icons.search, color: Colors.grey),
+                    SizedBox(width: 8),
+                    Text('Suche nach Benutzern, Events...', style: TextStyle(color: Colors.grey)),
+                  ],
+                ),
+              ),
+            ),
             Text(
               "Hallo, ${user?.email ?? 'Unbekannt'} 👋",
               style: Theme.of(context).textTheme.titleLarge,

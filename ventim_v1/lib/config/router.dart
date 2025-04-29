@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:ventim_v1/core/ui/app_shell.dart';
 import 'package:ventim_v1/features/home/presentation/screens/home_screen.dart';
+import 'package:ventim_v1/features/search/presentation/screens/search_screen.dart';
 
 import 'package:ventim_v1/features/user/presentation/screens/login_screen.dart';
 import 'package:ventim_v1/features/user/presentation/screens/profile_screen.dart';
@@ -14,10 +15,12 @@ import 'package:ventim_v1/features/events/presentation/screens/event_feed_screen
 import 'package:ventim_v1/features/events/presentation/screens/create_open_ventim_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_friends_ventim_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_private_ventim_screen.dart';
+// import 'package:ventim_v1/features/events/presentation/screens/event_detail_screen.dart';
 
 import 'package:ventim_v1/features/friends/presentation/screens/friends_screen.dart';
 import 'package:ventim_v1/features/friends/presentation/screens/friend_requests_screen.dart';
 
+// import 'package:ventim_v1/features/search/presentation/screens/search_screen.dart';
 
 final router = GoRouter(
   initialLocation: '/login',
@@ -102,5 +105,30 @@ final router = GoRouter(
       name: 'createVentimPrivate',
       builder: (context, state) => const CreatePrivateVentimScreen(),
     ),
+    GoRoute(
+      path: '/search',
+      builder: (context, state) => const SearchScreen(),
+    ),
+    // GoRoute(
+    //   path: '/profile/:id',
+    //   builder: (context, state) {
+    //     final userId = state.params['id']!;
+    //     return ProfileScreen(userId: userId);
+    //   },
+    // ),
+    // GoRoute(
+    //   path: '/ventim/:id',
+    //   builder: (context, state) {
+    //     final ventimId = state.params['id']!;
+    //     return VentimDetailScreen(eventId: ventimId);
+    //   },
+    // ),
+    // GoRoute(
+    //   path: '/official/:id',
+    //   builder: (context, state) {
+    //     final officialId = state.params['id']!;
+    //     return OfficialDetailScreen(eventId: officialId);
+    //   },
+    // ),
   ]
 );
