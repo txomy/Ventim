@@ -7,14 +7,26 @@ class FriendRepositoryImpl implements FriendRepository {
   FriendRepositoryImpl(this.firestore);
 
   @override
-  Future<void> sendFriendRequest(String senderId, String receiverId) async {
-    await firestore.collection('friend_requests').add({
-      'senderId': senderId,
-      'receiverId': receiverId,
-      'status': 'pending',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+Future<void> sendFriendRequest(String senderId, String receiverId) async {
+  final existing = await firestore
+      .collection('friend_requests')
+      .where('senderId', isEqualTo: senderId)
+      .where('receiverId', isEqualTo: receiverId)
+      .where('status', isEqualTo: 'pending')
+      .get();
+
+  if (existing.docs.isNotEmpty) {
+    throw Exception('Freundschaftsanfrage wurde bereits gesendet.');
   }
+
+  await firestore.collection('friend_requests').add({
+    'senderId': senderId,
+    'receiverId': receiverId,
+    'status': 'pending',
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+}
+
 
   @override
   Future<void> acceptFriendRequest(String requestId) async {
