@@ -11,10 +11,9 @@ class SearchRepositoryImpl implements SearchRepository {
   @override
   Future<List<SearchResultEntity>> searchUsers(String query) async {
     final snapshot = await firestore
-        .collection('users')
-        .where('username', isGreaterThanOrEqualTo: query)
-        .where('username', isLessThanOrEqualTo: '${query}z')
-        .get();
+      .collection('users')
+      .limit(50)
+      .get();
 
     final q = query.toLowerCase();
 
@@ -35,20 +34,19 @@ class SearchRepositoryImpl implements SearchRepository {
 
   @override
   Future<List<SearchResultEntity>> searchVentims(String query) async {
+    final q = query.toLowerCase();
+
     final snapshot = await firestore
         .collection('ventim_events')
-        .where('name', isGreaterThanOrEqualTo: query)
-        .where('name', isLessThanOrEqualTo: '${query}z')
+        .limit(50)
         .get();
-
-    final q = query.toLowerCase();
 
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return SearchResultEntity(
         id: doc.id,
         title: data['name'] ?? '',
-        subtitle: data['genre'] ?? '',
+        subtitle: '${data['genre']} • ${data['organizer']?.join(", ") ?? ""}',
         type: SearchResultType.ventim,
       );
     }).where((result) {
@@ -58,22 +56,22 @@ class SearchRepositoryImpl implements SearchRepository {
   }
 
 
+
   @override
   Future<List<SearchResultEntity>> searchOfficials(String query) async {
+    final q = query.toLowerCase();
+
     final snapshot = await firestore
         .collection('official_events')
-        .where('name', isGreaterThanOrEqualTo: query)
-        .where('name', isLessThanOrEqualTo: '${query}z')
+        .limit(50)
         .get();
-
-    final q = query.toLowerCase();
 
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return SearchResultEntity(
         id: doc.id,
         title: data['name'] ?? '',
-        subtitle: data['genre'] ?? '',
+        subtitle: '${data['genre']} • ${data['organizer']?.join(", ") ?? ""}',
         type: SearchResultType.official,
       );
     }).where((result) {
