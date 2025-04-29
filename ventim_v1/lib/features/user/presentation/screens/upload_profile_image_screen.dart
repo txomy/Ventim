@@ -6,6 +6,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ventim_v1/features/user/data/services/storage_service.dart';
+import 'package:ventim_v1/features/user/domain/usecases/upload_profile_image_usecase.dart';
 
 class UploadProfileImageScreen extends StatefulWidget {
   const UploadProfileImageScreen({super.key});
@@ -38,17 +40,16 @@ class _UploadProfileImageScreenState extends State<UploadProfileImageScreen> {
     if (uid == null) return;
 
     try {
-      final ref = FirebaseStorage.instance.ref().child('profile_images/$uid.jpg');
+      final bytes = await _selectedImage!.readAsBytes();
 
-      if (kIsWeb) {
-        final bytes = await _selectedImage!.readAsBytes();
-        await ref.putData(bytes);
-      } else {
-        final file = File(_selectedImage!.path);
-        await ref.putFile(file);
-      }
+      final uploadUseCase = UploadProfileImageUseCase(
+        StorageService(FirebaseStorage.instance),
+      );
+      final imageUrl = await uploadUseCase(
+        userId: uid,
+        bytes: bytes,
+      );
 
-      final imageUrl = await ref.getDownloadURL();
       await _saveToUser(imageUrl);
       if (context.mounted) context.go('/home');
     } catch (e) {
