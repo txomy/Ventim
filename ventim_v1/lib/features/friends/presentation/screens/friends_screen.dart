@@ -63,7 +63,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       ? const Icon(Icons.person)
                       : null,
                 ),
-                title: Text(user.name),
+                title: Text(user.userName),
                 subtitle: Text(user.id),
               )),
         ],

@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:ventim_v1/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:ventim_v1/features/user/presentation/widgets/google_signin_button_web.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:ventim_v1/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:ventim_v1/features/user/presentation/widgets/google_signin_button_web.dart';
 import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
 import 'package:ventim_v1/features/user/domain/usecases/create_user_usecase.dart';
 import 'package:ventim_v1/features/user/domain/usecases/user_exists_usecase.dart';
 import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,39 +23,37 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final email = TextEditingController();
   final password = TextEditingController();
-  final name = TextEditingController();
-  final age = TextEditingController();
   bool isRegistering = false;
 
   Future<void> submit() async {
-  final authController = Provider.of<AuthController>(context, listen: false);
+    final authController = Provider.of<AuthController>(context, listen: false);
 
-  try {
-    if (isRegistering) {
-      await authController.register(
-        email: email.text.trim(),
-        password: password.text.trim(),
-      );
-    } else {
-      await authController.login(
-        email: email.text.trim(),
-        password: password.text.trim(),
+    try {
+      if (isRegistering) {
+        await authController.register(
+          email: email.text.trim(),
+          password: password.text.trim(),
+        );
+
+        // ➤ Weiterleitung zum Setup Username Screen
+        if (mounted) context.go('/setupUsername');
+      } else {
+        await authController.login(
+          email: email.text.trim(),
+          password: password.text.trim(),
+        );
+
+        if (mounted) context.go('/home');
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Fehler: ${e.toString()}")),
       );
     }
-
-    if (mounted) {
-      context.go('/home');
-    }
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Fehler: ${e.toString()}")),
-    );
   }
-}
-
 
   Future<void> loginWithGoogleMobile() async {
-    // TODO später GoogleSignInUseCase in AuthController einbauen
+    // TODO: GoogleSignInUseCase später über AuthController bauen
   }
 
   @override
@@ -79,18 +78,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: const InputDecoration(labelText: "Passwort"),
                       obscureText: true,
                     ),
-                    if (isRegistering) ...[
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: name,
-                        decoration: const InputDecoration(labelText: "Name"),
-                      ),
-                      TextField(
-                        controller: age,
-                        decoration: const InputDecoration(labelText: "Alter"),
-                        keyboardType: TextInputType.number,
-                      ),
-                    ],
                     const SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: submit,
@@ -105,13 +92,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 24),
                     const Divider(),
                     const SizedBox(height: 12),
-
-                    // 🔁 Google Login Web/Mobile getrennt (später verbessern)
                     kIsWeb
                         ? GoogleSignInButtonWeb(
                             onSignInSuccess: (user) async {
-                              await handleGoogleUser(user);
-                              if (mounted) context.go('/home');
+                              final isNew = await handleGoogleUser(user);
+                              if (!mounted) return;
+                              if (isNew) {
+                                context.go('/setupUsername');
+                              } else {
+                                context.go('/home');
+                              }
                             },
                           )
                         : ElevatedButton.icon(
@@ -126,7 +116,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> handleGoogleUser(User user) async {
+  // Gibt `true` zurück, wenn Nutzer neu angelegt wurde.
+  Future<bool> handleGoogleUser(User user) async {
     final firestore = FirebaseFirestore.instance;
 
     final userExistsUseCase = UserExistsUseCase(firestore);
@@ -134,18 +125,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!exists) {
       final newUser = RegularUserEntity(
-        id: user.uid,
-        name: user.displayName ?? 'Unbekannt',
-        age: 0,
-        verified: false,
-        description: '',
-        profileImage: user.photoURL ?? '',
-        links: [],
-        friends: [],
-      );
+      id: user.uid,
+      username: user.displayName ?? 'unbekannt',
+      firstName: '', // kann später vom User gesetzt werden
+      lastName: '',  // kann später vom User gesetzt werden
+      age: 0,
+      verified: false,
+      description: '',
+      profileImage: user.photoURL ?? '',
+      links: [],
+      friends: [],
+    );
+
 
       final createUserUseCase = CreateUserUseCase(UserRepositoryImpl(firestore));
       await createUserUseCase(newUser);
+      return true;
     }
+
+    return false;
   }
 }

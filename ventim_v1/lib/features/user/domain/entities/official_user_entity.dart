@@ -6,7 +6,7 @@ class OfficialUserEntity extends UserEntity {
 
   const OfficialUserEntity({
     required super.id,
-    required super.name,
+    required super.userName,
     required super.description,
     required super.profileImage,
     required super.links,

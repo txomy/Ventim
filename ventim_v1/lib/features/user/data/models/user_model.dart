@@ -9,23 +9,25 @@ class UserModel {
     if (type == 'official') {
       return OfficialUserEntity(
         id: id,
-        name: map['name'],
-        description: map['description'],
-        profileImage: map['profileImage'],
+        userName: map['username'] ?? '',
+        description: map['description'] ?? '',
+        profileImage: map['profileImage'] ?? '',
         links: List<String>.from(map['links'] ?? []),
-        organizationName: map['organizationName'],
-        contactEmail: map['contactEmail'],
+        organizationName: map['organizationName'] ?? '',
+        contactEmail: map['contactEmail'] ?? '',
       );
     } else {
       return RegularUserEntity(
         id: id,
-        name: map['name'],
-        description: map['description'],
-        profileImage: map['profileImage'],
-        links: List<String>.from(map['links'] ?? []),
-        age: map['age'],
-        verified: map['verified'],
+        username: map['username'] ?? '',
+        firstName: map['firstName'] ?? '',
+        lastName: map['lastName'] ?? '',
+        age: map['age'] ?? 0,
+        verified: map['verified'] ?? false,
         friends: List<String>.from(map['friends'] ?? []),
+        description: map['description'] ?? '',
+        profileImage: map['profileImage'] ?? '',
+        links: List<String>.from(map['links'] ?? []),
       );
     }
   }
@@ -33,7 +35,7 @@ class UserModel {
   static Map<String, dynamic> toMap(UserEntity user) {
     final base = {
       'id': user.id,
-      'name': user.name,
+      'username': user.userName,
       'description': user.description,
       'profileImage': user.profileImage,
       'links': user.links,
@@ -50,6 +52,8 @@ class UserModel {
       return {
         ...base,
         'type': 'regular',
+        'firstName': user.firstName,
+        'lastName': user.lastName,
         'age': user.age,
         'verified': user.verified,
         'friends': user.friends,

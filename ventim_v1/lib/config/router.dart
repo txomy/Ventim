@@ -4,10 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:ventim_v1/core/ui/app_shell.dart';
 import 'package:ventim_v1/features/home/presentation/screens/home_screen.dart';
+
 import 'package:ventim_v1/features/user/presentation/screens/login_screen.dart';
 import 'package:ventim_v1/features/user/presentation/screens/profile_screen.dart';
-import 'package:ventim_v1/features/events/presentation/screens/event_feed_screen.dart';
+import 'package:ventim_v1/features/user/presentation/screens/choose_username_screen.dart';
+import 'package:ventim_v1/features/user/presentation/screens/upload_profile_image_screen.dart';
 
+import 'package:ventim_v1/features/events/presentation/screens/event_feed_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_open_ventim_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_friends_ventim_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_private_ventim_screen.dart';
@@ -72,6 +75,14 @@ final router = GoRouter(
           path: '/friendRequests',
           name: 'friendRequests',
           builder: (context, state) => const FriendRequestsScreen(),
+        ),
+        GoRoute(
+          path: '/setupUsername',
+          builder: (context, state) => const ChooseUsernameScreen(),
+        ),
+        GoRoute(
+          path: '/setupProfileImage',
+          builder: (context, state) => const UploadProfileImageScreen(),
         ),
       ],
     ),

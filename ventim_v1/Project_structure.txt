@@ -125,10 +125,14 @@ lib\features\user\domain\usecases\
 -create_user_usecase.dart
 -user_exists_usecase.dart
 -delete_user_usecase.dart
+-check_username_available_usecase.dart
 
 lib\features\user\presentation\screens\
 -login_screen.dart
 -profile_screen.dart
+-choose_username_screen.dart
+-upload_profile_image_screen.dart
+
 
 lib\features\user\presentation\widgets\
 -google_signin_button_web.dart
