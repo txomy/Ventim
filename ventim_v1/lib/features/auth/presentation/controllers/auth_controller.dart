@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:ventim_v1/features/auth/domain/usecases/login_usecase.dart';
 import 'package:ventim_v1/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:ventim_v1/features/auth/domain/usecases/register_usecase.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
+import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
+import 'package:ventim_v1/features/user/domain/usecases/create_user_usecase.dart';
 
 
 class AuthController extends ChangeNotifier {
@@ -66,7 +70,28 @@ class AuthController extends ChangeNotifier {
     _setLoading(true);
     try {
       final userCredential = await registerUseCase(email: email, password: password);
-      _currentUser = userCredential.user;
+      final user = userCredential.user;
+      if (user == null) throw Exception("Benutzer konnte nicht erstellt werden.");
+
+      // 👇 Neuen RegularUserEntity mit Standardwerten erstellen
+      final newUser = RegularUserEntity(
+        id: user.uid,
+        username: '', // Wird später im Username-Screen gesetzt
+        firstName: '',
+        lastName: '',
+        age: 0,
+        verified: false,
+        description: '',
+        profileImage: '',
+        links: [],
+        friends: [],
+      );
+
+      // 👇 In Firestore speichern
+      final createUserUseCase = CreateUserUseCase(UserRepositoryImpl(FirebaseFirestore.instance));
+      await createUserUseCase(newUser);
+
+      _currentUser = user;
     } on FirebaseAuthException catch (e) {
       throw _mapFirebaseAuthException(e);
     } catch (e) {
@@ -75,6 +100,7 @@ class AuthController extends ChangeNotifier {
       _setLoading(false);
     }
   }
+
 
   String _mapFirebaseAuthException(FirebaseAuthException e) {
     switch (e.code) {

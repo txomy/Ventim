@@ -36,9 +36,13 @@ class _ChooseUsernameScreenState extends State<ChooseUsernameScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
-    await FirebaseFirestore.instance.collection('users').doc(uid).update({
-      'username': _controller.text.trim(),
-    });
+    await FirebaseFirestore.instance
+      .collection('users')
+      .doc(uid)
+      .set({
+        'username': _controller.text.trim(),
+      }, SetOptions(merge: true));
+
 
     if (mounted) context.go('/setupProfileImage');
   }
