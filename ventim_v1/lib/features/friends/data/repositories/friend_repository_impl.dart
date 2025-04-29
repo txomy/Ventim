@@ -67,11 +67,22 @@ Future<void> sendFriendRequest(String senderId, String receiverId) async {
   @override
   Future<List<String>> getIncomingRequests(String userId) async {
     final querySnapshot = await firestore
-        .collection('friend_requests')
-        .where('receiverId', isEqualTo: userId)
-        .where('status', isEqualTo: 'pending')
-        .get();
+      .collection('friend_requests')
+      .where('receiverId', isEqualTo: userId)
+      .where('status', isEqualTo: 'pending')
+      .orderBy('createdAt', descending: true)
+      .get();
 
     return querySnapshot.docs.map((doc) => doc.id).toList();
+  }
+
+  @override
+  Future<void> removeFriend(String userId, String friendId) async {
+    await firestore.collection('users').doc(userId).update({
+      'friends': FieldValue.arrayRemove([friendId])
+    });
+    await firestore.collection('users').doc(friendId).update({
+      'friends': FieldValue.arrayRemove([userId])
+    });
   }
 }
