@@ -70,7 +70,7 @@ lib\features\friends\data\repositories\
 -friend_repository_impl.dart
 
 lib\features\friends\data\services
--leer
+-friend_user_service.dart
 
 lib\features\friends\domain\entities\
 -friend_request_entity.dart
@@ -81,12 +81,13 @@ lib\features\friends\domain\repositories\
 lib\features\friends\domain\usecases\
 -accept_friend_request_usecase.dart
 -get_friends_usecase.dart
--get_incoming_friend_request_usecase.dart
+-get_incoming_friend_requests_usecase.dart
 -reject_friend_request_usecase.dart
 -send_friend__request_usecase.dart
 
 lib\features\friends\presentation\screens
--leer
+-friend_requests_screen.dart
+-friends_screen.dart
 
 lib\features\friends\presentation\widgets
 -leer
@@ -137,5 +138,4 @@ lib\features\user\presentation\widgets\
 
 lib\shared
 -leer
-
 

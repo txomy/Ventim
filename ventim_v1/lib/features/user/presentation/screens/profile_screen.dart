@@ -52,13 +52,24 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
-      body: Center(
-        child: ElevatedButton(
-          onPressed: () => _confirmDelete(context),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-          ),
-          child: const Text('Account löschen'),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () => context.push('/friends'),
+              child: const Text('Freunde'),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => _confirmDelete(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('Account löschen'),
+            ),
+          ],
         ),
       ),
     );

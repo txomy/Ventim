@@ -12,6 +12,9 @@ import 'package:ventim_v1/features/events/presentation/screens/create_open_venti
 import 'package:ventim_v1/features/events/presentation/screens/create_friends_ventim_screen.dart';
 import 'package:ventim_v1/features/events/presentation/screens/create_private_ventim_screen.dart';
 
+import 'package:ventim_v1/features/friends/presentation/screens/friends_screen.dart';
+import 'package:ventim_v1/features/friends/presentation/screens/friend_requests_screen.dart';
+
 
 final router = GoRouter(
   initialLocation: '/login',
@@ -59,6 +62,16 @@ final router = GoRouter(
           path: '/profile',
           name: 'profile',
           builder: (context, state) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '/friends',
+          name: 'friends',
+          builder: (context, state) => const FriendsScreen(),
+        ),
+        GoRoute(
+          path: '/friendRequests',
+          name: 'friendRequests',
+          builder: (context, state) => const FriendRequestsScreen(),
         ),
       ],
     ),
