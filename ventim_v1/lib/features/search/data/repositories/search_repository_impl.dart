@@ -10,26 +10,34 @@ class SearchRepositoryImpl implements SearchRepository {
 
   @override
   Future<List<SearchResultEntity>> searchUsers(String query) async {
-    final snapshot = await firestore
-      .collection('users')
-      .limit(50)
-      .get();
-
     final q = query.toLowerCase();
 
-    return snapshot.docs.map((doc) {
+    final regularSnapshot = await firestore.collection('regular_user').limit(50).get();
+    final officialSnapshot = await firestore.collection('official_user').limit(50).get();
+
+    final allDocs = [...regularSnapshot.docs, ...officialSnapshot.docs];
+
+    return allDocs.map((doc) {
       final data = doc.data();
+      final subtitle = [
+        data['firstName'] ?? '',
+        data['lastName'] ?? '',
+        data['organizationName'] ?? ''
+      ].join(' ').trim();
+
       return SearchResultEntity(
         id: doc.id,
         title: data['username'] ?? '',
-        subtitle: '${data['firstName']} ${data['lastName']}'.trim(),
+        subtitle: subtitle,
         type: SearchResultType.user,
       );
     }).where((result) {
       return result.title.toLowerCase().contains(q) ||
-            result.subtitle.toLowerCase().contains(q);
+          result.subtitle.toLowerCase().contains(q);
     }).toList();
   }
+
+
 
 
   @override

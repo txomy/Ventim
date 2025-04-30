@@ -19,12 +19,17 @@ class DeleteUserUseCase {
 
     final uid = user.uid;
 
-    // Löschen: Auth + Firestore
     try {
-      // 1. Firestore-Daten löschen
-      await firestore.collection('users').doc(uid).delete();
+      // 1. Firestore-Dokument löschen (aus der richtigen Collection)
+      final regularRef = firestore.collection('regular_user').doc(uid);
+      final officialRef = firestore.collection('official_user').doc(uid);
 
-      // 2. Auth-User löschen
+      final regularDoc = await regularRef.get();
+      final docRefToDelete = regularDoc.exists ? regularRef : officialRef;
+
+      await docRefToDelete.delete();
+
+      // 2. Firebase Auth-User löschen
       await user.delete();
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {

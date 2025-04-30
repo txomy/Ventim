@@ -10,7 +10,11 @@ class EventFeedScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return [];
 
-    final userDoc = await firestore.collection('users').doc(user.uid).get();
+    final regDoc = await firestore.collection('regular_user').doc(user.uid).get();
+    final userDoc = regDoc.exists
+        ? regDoc
+        : await firestore.collection('official_user').doc(user.uid).get();
+
     final userData = userDoc.data() ?? {};
     final userCity = userData['city'] ?? '';
     final interests = List<String>.from(userData['interests'] ?? []);

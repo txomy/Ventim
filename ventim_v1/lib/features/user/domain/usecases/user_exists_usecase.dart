@@ -6,7 +6,10 @@ class UserExistsUseCase {
   UserExistsUseCase(this.firestore);
 
   Future<bool> call(String userId) async {
-    final doc = await firestore.collection('users').doc(userId).get();
-    return doc.exists;
+    final regDoc = await firestore.collection('regular_user').doc(userId).get();
+    if (regDoc.exists) return true;
+
+    final offDoc = await firestore.collection('official_user').doc(userId).get();
+    return offDoc.exists;
   }
 }
