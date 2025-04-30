@@ -4,6 +4,7 @@ import 'package:ventim_v1/features/auth/domain/usecases/login_usecase.dart';
 import 'package:ventim_v1/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:ventim_v1/features/auth/domain/usecases/register_usecase.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ventim_v1/features/user/domain/entities/official_user_entity.dart';
 import 'package:ventim_v1/features/user/domain/entities/regular_user_entity.dart';
 import 'package:ventim_v1/features/user/data/repositories/user_repository_impl.dart';
 import 'package:ventim_v1/features/user/domain/usecases/create_user_usecase.dart';
@@ -66,6 +67,7 @@ class AuthController extends ChangeNotifier {
   Future<void> register({
     required String email,
     required String password,
+    bool isOfficial = false, // 👈 NEU: Flag zur Typwahl
   }) async {
     _setLoading(true);
     try {
@@ -73,23 +75,36 @@ class AuthController extends ChangeNotifier {
       final user = userCredential.user;
       if (user == null) throw Exception("Benutzer konnte nicht erstellt werden.");
 
-      // 👇 Neuen RegularUserEntity mit Standardwerten erstellen
-      final newUser = RegularUserEntity(
-        id: user.uid,
-        username: '', // Wird später im Username-Screen gesetzt
-        firstName: '',
-        lastName: '',
-        age: 0,
-        verified: false,
-        description: '',
-        profileImage: '',
-        links: [],
-        friends: [],
-      );
-
-      // 👇 In Firestore speichern
       final createUserUseCase = CreateUserUseCase(UserRepositoryImpl(FirebaseFirestore.instance));
-      await createUserUseCase(newUser);
+
+      if (isOfficial) {
+        // 👤 OFFICIAL USER anlegen
+        final newUser = OfficialUserEntity(
+          id: user.uid,
+          userName: '',            // Wird evtl. später per Screen ergänzt
+          description: '',
+          profileImage: '',
+          links: [],
+          organizationName: '',    // z. B. später aus Formular holen
+          contactEmail: email,
+        );
+        await createUserUseCase(newUser);
+      } else {
+        // 👤 REGULAR USER anlegen (Standard)
+        final newUser = RegularUserEntity(
+          id: user.uid,
+          username: '',
+          firstName: '',
+          lastName: '',
+          age: 0,
+          verified: false,
+          description: '',
+          profileImage: '',
+          links: [],
+          friends: [],
+        );
+        await createUserUseCase(newUser);
+      }
 
       _currentUser = user;
     } on FirebaseAuthException catch (e) {
@@ -100,6 +115,7 @@ class AuthController extends ChangeNotifier {
       _setLoading(false);
     }
   }
+
 
 
   String _mapFirebaseAuthException(FirebaseAuthException e) {
