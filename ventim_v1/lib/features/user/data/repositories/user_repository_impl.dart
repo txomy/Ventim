@@ -24,9 +24,20 @@ class UserRepositoryImpl implements UserRepository {
     }
   }
 
+  Future<CollectionReference<Map<String, dynamic>>> _getCollectionForUserById(String userId) async {
+    final regDoc = await firestore.collection('regular_user').doc(userId).get();
+    if (regDoc.exists) return firestore.collection('regular_user');
+
+    final offDoc = await firestore.collection('official_user').doc(userId).get();
+    if (offDoc.exists) return firestore.collection('official_user');
+
+    throw Exception('User not found in any user collection.');
+  }
+
   @override
   Future<void> createUser(UserEntity user) async {
     final collection = _getCollectionForUser(user);
+    print('Saving user to: ${collection.path}');
     await collection.doc(user.id).set(UserModel.toMap(user));
   }
 
@@ -51,12 +62,8 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   Future<void> updateUsername(String userId, String username) async {
-    // Optional: Du kannst hier auch erkennen, ob regular oder official – wenn bekannt
-    await firestore.collection('regular_user').doc(userId).set(
-      {'username': username},
-      SetOptions(merge: true),
-    );
-    await firestore.collection('official_user').doc(userId).set(
+    final collection = await _getCollectionForUserById(userId);
+    await collection.doc(userId).set(
       {'username': username},
       SetOptions(merge: true),
     );
@@ -69,10 +76,8 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   Future<void> updateProfileImageUrl(String userId, String imageUrl) async {
-    await firestore.collection('regular_user').doc(userId).update({
-      'profileImage': imageUrl,
-    });
-    await firestore.collection('official_user').doc(userId).update({
+    final collection = await _getCollectionForUserById(userId);
+    await collection.doc(userId).update({
       'profileImage': imageUrl,
     });
   }

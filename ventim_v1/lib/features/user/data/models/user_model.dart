@@ -42,6 +42,7 @@ class UserModel {
     };
 
     if (user is OfficialUserEntity) {
+      print('Saving OfficialUserEntity to Firestore: ${user.userName}');
       return {
         ...base,
         'type': 'official',
@@ -49,6 +50,7 @@ class UserModel {
         'contactEmail': user.contactEmail,
       };
     } else if (user is RegularUserEntity) {
+      print('Saving RegularUserEntity to Firestore: ${user.username}');
       return {
         ...base,
         'type': 'regular',

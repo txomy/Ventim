@@ -88,6 +88,7 @@ class AuthController extends ChangeNotifier {
           organizationName: '',    // z. B. später aus Formular holen
           contactEmail: email,
         );
+        print('O:User type is: ${newUser.runtimeType}');
         await createUserUseCase(newUser);
       } else {
         // 👤 REGULAR USER anlegen (Standard)
@@ -103,6 +104,7 @@ class AuthController extends ChangeNotifier {
           links: [],
           friends: [],
         );
+        print('R:User type is: ${newUser.runtimeType}');
         await createUserUseCase(newUser);
       }
 
