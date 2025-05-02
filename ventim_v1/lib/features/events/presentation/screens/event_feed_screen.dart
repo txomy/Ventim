@@ -65,7 +65,7 @@ class EventFeedScreen extends StatelessWidget {
                     children: [
                       Text(event['description'] ?? ''),
                       Text('📍 ${event['location'] ?? 'Unbekannt'}'),
-                      Text('🔒 ${event['isPrivate'] ? 'Privat' : 'Öffentlich'}'),
+                      Text('🔒 ${_visibilityLabel(event)}'),
                       Text('Score: ${event['score']?.toStringAsFixed(1)}'),
                     ],
                   ),
@@ -82,5 +82,17 @@ class EventFeedScreen extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+String _visibilityLabel(Map<String, dynamic> event) {
+  if (event['type'] == 'official') return 'Veranstalter';
+  switch (event['ventimType']) {
+    case 'private':
+      return 'Nur eingeladen';
+    case 'friends':
+      return 'Nur Freunde';
+    default:
+      return 'Öffentlich';
   }
 }

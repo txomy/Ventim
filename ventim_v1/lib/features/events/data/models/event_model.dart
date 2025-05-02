@@ -52,6 +52,16 @@ class EventModel {
     }
   }
 
+  /// Serialisiert ein EventEntity-Objekt zu einer Firestore-kompatiblen Map.
+  /// 
+  /// ⚠️ Hinweis:
+  /// Das Feld `isPrivate` wird NICHT zur Bestimmung der Sichtbarkeit verwendet.
+  /// Es ist ein abgeleitetes Feld basierend auf `ventimType`, 
+  /// um Firestore-Filterungen zu ermöglichen.
+  /// 
+  /// Die Sichtbarkeitslogik erfolgt ausschließlich über:
+  /// - `type`: 'ventim' oder 'official'
+  /// - `ventimType`: 'open' | 'friends' | 'private'
   static Map<String, dynamic> toMap(EventEntity event) {
     Map<String, dynamic> base = {
       'id': event.id,
@@ -61,7 +71,8 @@ class EventModel {
       'description': event.description,
       'genre': event.genre.name,
       'popularity': event.popularity,
-      'isPrivate': event.isPrivate,
+      'isPrivate': event is VentimEventEntity &&
+              (event.type == VentimType.friends || event.type == VentimType.private),
       'request': event.request,
       'mutual': event.mutual,
       'organizer': event.organizerIds,
@@ -91,7 +102,7 @@ class EventModel {
     switch (str) {
       case 'friends':
         return VentimType.friends;
-      case 'isPrivate':
+      case 'private':
         return VentimType.private;
       default:
         return VentimType.open;
