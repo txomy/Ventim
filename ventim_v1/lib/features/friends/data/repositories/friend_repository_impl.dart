@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ventim_v1/features/friends/domain/entities/friend_entity.dart';
 import 'package:ventim_v1/features/friends/data/models/friend_model.dart';
+import 'package:ventim_v1/features/friends/domain/entities/friend_request_entity.dart';
 import 'package:ventim_v1/features/friends/domain/repositories/friend_repository.dart';
+import 'package:ventim_v1/features/friends/data/models/friend_request_model.dart' as model;
 
 class FriendRepositoryImpl implements FriendRepository {
   final FirebaseFirestore firestore;
@@ -112,5 +114,16 @@ class FriendRepositoryImpl implements FriendRepository {
         .collection('friends')
         .doc(friend.friendId)
         .set(model.toMap());
+  }
+
+ @override
+  Future<FriendRequestEntity?> getFriendRequestById(String requestId) async {
+    final doc = await firestore.collection('friend_requests').doc(requestId).get();
+    if (!doc.exists) return null;
+
+    final data = doc.data();
+    if (data == null) return null;
+
+    return model.FriendRequestModel.fromMap(data, doc.id);
   }
 }

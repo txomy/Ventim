@@ -64,7 +64,8 @@ lib\features\events\presentation\widgets\
 -----
 
 lib\features\friends\data\models
--leer
+-friend_model.dart
+-friend_request_model.dart
 
 lib\features\friends\data\repositories\
 -friend_repository_impl.dart
@@ -74,16 +75,19 @@ lib\features\friends\data\services
 
 lib\features\friends\domain\entities\
 -friend_request_entity.dart
+-friend_entity.dart
+friend_request_with_user_entity.dart
 
 lib\features\friends\domain\repositories\
 -friend_repository.dart
 
 lib\features\friends\domain\usecases\
 -accept_friend_request_usecase.dart
+-get_friend_users_usecase.dart
 -get_friends_usecase.dart
 -get_incoming_friend_requests_usecase.dart
 -reject_friend_request_usecase.dart
--send_friend__request_usecase.dart
+-send_friend_request_usecase.dart
 
 lib\features\friends\presentation\screens
 -friend_requests_screen.dart
@@ -157,7 +161,7 @@ lib\features\user\presentation\screens\
 -profile_screen.dart
 -choose_username_screen.dart
 -upload_profile_image_screen.dart
-
+-user_profile_screen.dart
 
 lib\features\user\presentation\widgets\
 -google_signin_button_web.dart

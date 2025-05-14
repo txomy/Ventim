@@ -29,7 +29,7 @@ class SearchResultCard extends StatelessWidget {
       onTap: () {
         switch (result.type) {
           case SearchResultType.user:
-            context.go('/profile/${result.id}'); // oder eine UserProfileRoute
+            context.go('/userProfile/${result.id}'); // oder eine UserProfileRoute
             break;
           case SearchResultType.ventim:
             context.go('/ventim/${result.id}'); // Detailansicht Ventim Event

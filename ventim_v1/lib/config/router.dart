@@ -19,6 +19,7 @@ import 'package:ventim_v1/features/events/presentation/screens/create_private_ve
 
 import 'package:ventim_v1/features/friends/presentation/screens/friends_screen.dart';
 import 'package:ventim_v1/features/friends/presentation/screens/friend_requests_screen.dart';
+import 'package:ventim_v1/features/user/presentation/screens/user_profile_screen.dart';
 
 // import 'package:ventim_v1/features/search/presentation/screens/search_screen.dart';
 
@@ -109,13 +110,15 @@ final router = GoRouter(
       path: '/search',
       builder: (context, state) => const SearchScreen(),
     ),
-    // GoRoute(
-    //   path: '/profile/:id',
-    //   builder: (context, state) {
-    //     final userId = state.params['id']!;
-    //     return ProfileScreen(userId: userId);
-    //   },
-    // ),
+    GoRoute(
+      path: '/userProfile/:userId',
+      builder: (context, state) {
+        final userId = state.pathParameters['userId']!;
+        return UserProfileScreen(userId: userId);
+      },
+    ),
+
+
     // GoRoute(
     //   path: '/ventim/:id',
     //   builder: (context, state) {

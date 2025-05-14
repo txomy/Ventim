@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:ventim_v1/features/friends/data/repositories/friend_repository_impl.dart';
+import 'package:ventim_v1/features/friends/data/services/friend_user_service.dart';
+
+import 'package:ventim_v1/features/friends/domain/entities/friend_request_with_user_entity.dart';
 import 'package:ventim_v1/features/friends/domain/usecases/get_incoming_friend_requests_usecase.dart';
 import 'package:ventim_v1/features/friends/domain/usecases/accept_friend_request_usecase.dart';
 import 'package:ventim_v1/features/friends/domain/usecases/reject_friend_request_usecase.dart';
-import 'package:ventim_v1/features/friends/data/repositories/friend_repository_impl.dart';
 
 class FriendRequestsScreen extends StatefulWidget {
   const FriendRequestsScreen({super.key});
@@ -14,7 +18,8 @@ class FriendRequestsScreen extends StatefulWidget {
 }
 
 class _FriendRequestsScreenState extends State<FriendRequestsScreen> {
-  List<String> incomingRequests = [];
+  List<FriendRequestWithUserEntity> requests = [];
+  bool isLoading = true;
 
   @override
   void initState() {
@@ -23,33 +28,41 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen> {
   }
 
   Future<void> _loadRequests() async {
+    setState(() => isLoading = true);
+
     final firestore = FirebaseFirestore.instance;
     final auth = FirebaseAuth.instance;
-    final repo = FriendRepositoryImpl(firestore);
-    final useCase = GetIncomingFriendRequestsUseCase(repo);
-
     final userId = auth.currentUser?.uid;
     if (userId == null) return;
 
-    final requests = await useCase(userId);
+    final repo = FriendRepositoryImpl(firestore);
+    final userService = FriendUserService(firestore);
+
+    final useCase = GetIncomingFriendRequestsUseCase(
+      repository: repo,
+      userService: userService,
+    );
+
+    final result = await useCase(userId);
     setState(() {
-      incomingRequests = requests;
+      requests = result;
+      isLoading = false;
     });
   }
 
   Future<void> _accept(String requestId) async {
-    final repo = FriendRepositoryImpl(FirebaseFirestore.instance);
-    final acceptUseCase = AcceptFriendRequestUseCase(repo);
-
-    await acceptUseCase(requestId);
+    final useCase = AcceptFriendRequestUseCase(
+      FriendRepositoryImpl(FirebaseFirestore.instance),
+    );
+    await useCase(requestId);
     _loadRequests();
   }
 
   Future<void> _reject(String requestId) async {
-    final repo = FriendRepositoryImpl(FirebaseFirestore.instance);
-    final rejectUseCase = RejectFriendRequestUseCase(repo);
-
-    await rejectUseCase(requestId);
+    final useCase = RejectFriendRequestUseCase(
+      FriendRepositoryImpl(FirebaseFirestore.instance),
+    );
+    await useCase(requestId);
     _loadRequests();
   }
 
@@ -57,26 +70,45 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Freundschaftsanfragen")),
-      body: ListView(
-        children: incomingRequests.map((requestId) {
-          return ListTile(
-            title: Text("Anfrage: $requestId"),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.check),
-                  onPressed: () => _accept(requestId),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : requests.isEmpty
+              ? const Center(child: Text("Keine offenen Anfragen"))
+              : ListView.builder(
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    final item = requests[index];
+                    final user = item.sender;
+
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundImage: user.profileImage.isNotEmpty
+                            ? NetworkImage(user.profileImage)
+                            : null,
+                        child: user.profileImage.isEmpty
+                            ? const Icon(Icons.person)
+                            : null,
+                      ),
+                      title: Text(user.userName),
+                      subtitle: item.request.createdAt != null
+                          ? Text('Angefragt am ${item.request.createdAt!.toLocal().toString().substring(0, 16)}')
+                          : null,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.check),
+                            onPressed: () => _accept(item.requestId),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () => _reject(item.requestId),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => _reject(requestId),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
     );
   }
 }
