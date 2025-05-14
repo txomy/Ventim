@@ -1,24 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ventim_v1/features/friends/domain/entities/friend_entity.dart';
+import 'package:ventim_v1/features/friends/data/models/friend_model.dart';
 import 'package:ventim_v1/features/friends/domain/repositories/friend_repository.dart';
 
 class FriendRepositoryImpl implements FriendRepository {
   final FirebaseFirestore firestore;
 
   FriendRepositoryImpl(this.firestore);
-
-  Future<DocumentReference<Map<String, dynamic>>> _getUserRef(String userId) async {
-    final regularRef = firestore.collection('regular_user').doc(userId);
-    final regularDoc = await regularRef.get();
-
-    if (regularDoc.exists) return regularRef;
-
-    final officialRef = firestore.collection('official_user').doc(userId);
-    final officialDoc = await officialRef.get();
-
-    if (officialDoc.exists) return officialRef;
-
-    throw Exception('User with ID $userId not found.');
-  }
 
   @override
   Future<void> sendFriendRequest(String senderId, String receiverId) async {
@@ -51,17 +39,13 @@ class FriendRepositoryImpl implements FriendRepository {
     final senderId = data['senderId'];
     final receiverId = data['receiverId'];
 
-    final senderRef = await _getUserRef(senderId);
-    final receiverRef = await _getUserRef(receiverId);
+    final now = DateTime.now();
 
-    await senderRef.update({
-      'friends': FieldValue.arrayUnion([receiverId]),
-    });
+    // Neue bidirektionale Speicherung über eigene Collection
+    await addFriend(senderId, FriendEntity(friendId: receiverId, since: now));
+    await addFriend(receiverId, FriendEntity(friendId: senderId, since: now));
 
-    await receiverRef.update({
-      'friends': FieldValue.arrayUnion([senderId]),
-    });
-
+    // Status aktualisieren
     await requestRef.update({'status': 'accepted'});
   }
 
@@ -74,13 +58,17 @@ class FriendRepositoryImpl implements FriendRepository {
 
   @override
   Future<List<String>> getFriends(String userId) async {
-    final userRef = await _getUserRef(userId);
-    final snapshot = await userRef.get();
-    final data = snapshot.data();
-    if (data == null) return [];
-    final friends = data['friends'] as List<dynamic>? ?? [];
-    return friends.cast<String>();
+    final snapshot = await firestore
+        .collection('user_friends')
+        .doc(userId)
+        .collection('friends')
+        .get();
+
+    return snapshot.docs
+        .map((doc) => doc.id)
+        .toList();
   }
+
 
   @override
   Future<List<String>> getIncomingRequests(String userId) async {
@@ -96,15 +84,33 @@ class FriendRepositoryImpl implements FriendRepository {
 
   @override
   Future<void> removeFriend(String userId, String friendId) async {
-    final userRef = await _getUserRef(userId);
-    final friendRef = await _getUserRef(friendId);
+    final userFriendDoc = firestore
+        .collection('user_friends')
+        .doc(userId)
+        .collection('friends')
+        .doc(friendId);
 
-    await userRef.update({
-      'friends': FieldValue.arrayRemove([friendId])
-    });
+    final friendUserDoc = firestore
+        .collection('user_friends')
+        .doc(friendId)
+        .collection('friends')
+        .doc(userId);
 
-    await friendRef.update({
-      'friends': FieldValue.arrayRemove([userId])
-    });
+    await Future.wait([
+      userFriendDoc.delete(),
+      friendUserDoc.delete(),
+    ]);
+  }
+
+  @override
+  Future<void> addFriend(String userId, FriendEntity friend) async {
+    final model = FriendModel(friendId: friend.friendId, since: friend.since);
+
+    await firestore
+        .collection('user_friends')
+        .doc(userId)
+        .collection('friends')
+        .doc(friend.friendId)
+        .set(model.toMap());
   }
 }

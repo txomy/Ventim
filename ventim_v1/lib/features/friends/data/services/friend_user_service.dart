@@ -7,20 +7,6 @@ class FriendUserService {
 
   FriendUserService(this.firestore);
 
-  Future<UserEntity?> getUserById(String userId) async {
-    final regularDoc = await firestore.collection('regular_user').doc(userId).get();
-    if (regularDoc.exists) {
-      return UserModel.fromMap(regularDoc.data()!, regularDoc.id);
-    }
-
-    final officialDoc = await firestore.collection('official_user').doc(userId).get();
-    if (officialDoc.exists) {
-      return UserModel.fromMap(officialDoc.data()!, officialDoc.id);
-    }
-
-    return null;
-  }
-
   Future<List<UserEntity>> getUsersByIds(List<String> userIds) async {
     if (userIds.isEmpty) return [];
 

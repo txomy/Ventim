@@ -27,4 +27,4 @@ class VentimEventEntity extends EventEntity {
     required super.requestlistIds,
     required this.type,
   });
-}
+} 

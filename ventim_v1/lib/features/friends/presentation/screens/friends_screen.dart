@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:ventim_v1/features/friends/domain/usecases/get_friends_usecase.dart';
 import 'package:ventim_v1/features/friends/data/repositories/friend_repository_impl.dart';
 import 'package:ventim_v1/features/friends/data/services/friend_user_service.dart';
+import 'package:ventim_v1/features/friends/domain/usecases/get_friend_users_usecase.dart';
 import 'package:ventim_v1/features/user/domain/entities/user_entity.dart';
+
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -26,21 +27,23 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _loadFriends() async {
     final firestore = FirebaseFirestore.instance;
     final auth = FirebaseAuth.instance;
-    final repo = FriendRepositoryImpl(firestore);
-    final useCase = GetFriendsUseCase(repo);
 
     final userId = auth.currentUser?.uid;
     if (userId == null) return;
 
-    final friendIds = await useCase(userId);
+    final repo = FriendRepositoryImpl(firestore);
+    final useCase = GetFriendUsersUseCase(
+      friendRepository: repo,
+      friendUserService: FriendUserService(firestore),
+    );
 
-    final friendUserService = FriendUserService(firestore);
-    final friendUsers = await friendUserService.getUsersByIds(friendIds);
+    final friendUsers = await useCase(userId);
 
     setState(() {
       friends = friendUsers;
     });
   }
+
 
   @override
   Widget build(BuildContext context) {
