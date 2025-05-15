@@ -15,7 +15,8 @@ class FriendRepositoryImpl implements FriendRepository {
     if (senderId == receiverId) {
       throw Exception('Du kannst dir selbst keine Freundschaftsanfrage senden.');
     }
-    // 🔒 1. Check: Schon befreundet?
+
+    // 🔒 1. Schon befreundet?
     final existingFriendDoc = await firestore
         .collection('user_friends')
         .doc(senderId)
@@ -27,7 +28,7 @@ class FriendRepositoryImpl implements FriendRepository {
       throw Exception('Ihr seid bereits befreundet.');
     }
 
-    // 🔍 2. Check: Gibt es eine Anfrage vom Sender zum Empfänger?
+    // 🔍 2. Gibt es eine ausgehende Anfrage?
     final outgoing = await firestore
         .collection('friend_requests')
         .where('senderId', isEqualTo: senderId)
@@ -43,7 +44,6 @@ class FriendRepositoryImpl implements FriendRepository {
       }
 
       if (status == 'rejected') {
-        // ✏️ Update alte Anfrage auf "pending"
         await doc.reference.update({
           'status': 'pending',
           'createdAt': FieldValue.serverTimestamp(),
@@ -52,7 +52,7 @@ class FriendRepositoryImpl implements FriendRepository {
       }
     }
 
-    // 🔁 3. Check: Gibt es eine GEGENANFRAGE vom Empfänger zum Sender?
+    // 🔁 3. Gibt es eine GEGENANFRAGE?
     final incoming = await firestore
         .collection('friend_requests')
         .where('senderId', isEqualTo: receiverId)
@@ -61,25 +61,9 @@ class FriendRepositoryImpl implements FriendRepository {
         .get();
 
     if (incoming.docs.isNotEmpty) {
-      // 🤝 Auto-Freundschaft
-      await firestore
-          .collection('user_friends')
-          .doc(senderId)
-          .collection('friends')
-          .doc(receiverId)
-          .set({'createdAt': FieldValue.serverTimestamp()});
-
-      await firestore
-          .collection('user_friends')
-          .doc(receiverId)
-          .collection('friends')
-          .doc(senderId)
-          .set({'createdAt': FieldValue.serverTimestamp()});
-
-      // ✏️ Beide Anfragen (falls vorhanden) auf "accepted"
-      for (final doc in incoming.docs) {
-        await doc.reference.update({'status': 'accepted'});
-      }
+      // ✅ Gegenanfrage gefunden → direkt annehmen
+      final acceptedRequestId = incoming.docs.first.id;
+      await acceptFriendRequest(acceptedRequestId);
       return;
     }
 
