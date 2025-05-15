@@ -3,21 +3,23 @@ import 'package:ventim_v1/features/friends/domain/entities/friend_entity.dart';
 
 class FriendModel extends FriendEntity {
   const FriendModel({
-    required super.friendId,
-    required super.since,
+    required super.id,
+    required super.createdAt,
   });
 
-  factory FriendModel.fromMap(Map<String, dynamic> map) {
+  factory FriendModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data();
+    if (data == null) throw Exception('Friend document is null');
+
     return FriendModel(
-      friendId: map['friendId'] as String,
-      since: (map['since'] as Timestamp).toDate(),
+      id: doc.id,
+      createdAt: (data['createdAt'] as Timestamp).toDate(),
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'friendId': friendId,
-      'since': Timestamp.fromDate(since),
+      'createdAt': Timestamp.fromDate(createdAt),
     };
   }
 }

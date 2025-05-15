@@ -1,9 +1,9 @@
 class FriendEntity {
-  final String friendId;
-  final DateTime since;
+  final String id; 
+  final DateTime createdAt;
 
   const FriendEntity({
-    required this.friendId,
-    required this.since,
+    required this.id,
+    required this.createdAt,
   });
 }

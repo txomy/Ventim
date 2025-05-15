@@ -105,8 +105,8 @@ class FriendRepositoryImpl implements FriendRepository {
     final now = DateTime.now();
 
     // Neue bidirektionale Speicherung über eigene Collection
-    await addFriend(senderId, FriendEntity(friendId: receiverId, since: now));
-    await addFriend(receiverId, FriendEntity(friendId: senderId, since: now));
+    await addFriend(senderId, FriendEntity(id: receiverId, createdAt: now));
+    await addFriend(receiverId, FriendEntity(id: senderId, createdAt: now));
 
     // Status aktualisieren
     await requestRef.update({'status': 'accepted'});
@@ -165,17 +165,21 @@ class FriendRepositoryImpl implements FriendRepository {
     ]);
   }
 
-  @override
+ @override
   Future<void> addFriend(String userId, FriendEntity friend) async {
-    final model = FriendModel(friendId: friend.friendId, since: friend.since);
+    final model = FriendModel(
+      id: friend.id,
+      createdAt: friend.createdAt,
+    );
 
     await firestore
         .collection('user_friends')
         .doc(userId)
         .collection('friends')
-        .doc(friend.friendId)
+        .doc(friend.id)
         .set(model.toMap());
   }
+
 
  @override
   Future<FriendRequestEntity?> getFriendRequestById(String requestId) async {
