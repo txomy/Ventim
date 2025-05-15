@@ -12,17 +12,78 @@ class FriendRepositoryImpl implements FriendRepository {
 
   @override
   Future<void> sendFriendRequest(String senderId, String receiverId) async {
-    final existing = await firestore
+    if (senderId == receiverId) {
+      throw Exception('Du kannst dir selbst keine Freundschaftsanfrage senden.');
+    }
+    // 🔒 1. Check: Schon befreundet?
+    final existingFriendDoc = await firestore
+        .collection('user_friends')
+        .doc(senderId)
+        .collection('friends')
+        .doc(receiverId)
+        .get();
+
+    if (existingFriendDoc.exists) {
+      throw Exception('Ihr seid bereits befreundet.');
+    }
+
+    // 🔍 2. Check: Gibt es eine Anfrage vom Sender zum Empfänger?
+    final outgoing = await firestore
         .collection('friend_requests')
         .where('senderId', isEqualTo: senderId)
         .where('receiverId', isEqualTo: receiverId)
+        .get();
+
+    if (outgoing.docs.isNotEmpty) {
+      final doc = outgoing.docs.first;
+      final status = doc['status'];
+
+      if (status == 'pending') {
+        throw Exception('Du hast bereits eine ausstehende Anfrage gesendet.');
+      }
+
+      if (status == 'rejected') {
+        // ✏️ Update alte Anfrage auf "pending"
+        await doc.reference.update({
+          'status': 'pending',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        return;
+      }
+    }
+
+    // 🔁 3. Check: Gibt es eine GEGENANFRAGE vom Empfänger zum Sender?
+    final incoming = await firestore
+        .collection('friend_requests')
+        .where('senderId', isEqualTo: receiverId)
+        .where('receiverId', isEqualTo: senderId)
         .where('status', isEqualTo: 'pending')
         .get();
 
-    if (existing.docs.isNotEmpty) {
-      throw Exception('Freundschaftsanfrage wurde bereits gesendet.');
+    if (incoming.docs.isNotEmpty) {
+      // 🤝 Auto-Freundschaft
+      await firestore
+          .collection('user_friends')
+          .doc(senderId)
+          .collection('friends')
+          .doc(receiverId)
+          .set({'createdAt': FieldValue.serverTimestamp()});
+
+      await firestore
+          .collection('user_friends')
+          .doc(receiverId)
+          .collection('friends')
+          .doc(senderId)
+          .set({'createdAt': FieldValue.serverTimestamp()});
+
+      // ✏️ Beide Anfragen (falls vorhanden) auf "accepted"
+      for (final doc in incoming.docs) {
+        await doc.reference.update({'status': 'accepted'});
+      }
+      return;
     }
 
+    // 🆕 4. Neue Anfrage anlegen
     await firestore.collection('friend_requests').add({
       'senderId': senderId,
       'receiverId': receiverId,
